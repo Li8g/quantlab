@@ -5,10 +5,13 @@ description: >-
   agent (Binance client, order dispatch, fill ingestion, idempotency), the saas
   layer (delta_report reconciliation, auto-freeze/kill_switch, instance
   lifecycle, epoch scheduling), the repository layer (GORM/goose DDL, dedup
-  constraints), or the React fleet UI. It encodes the recurring bug classes hit
-  during the 2026-06-02..06-09 live-trading hardening week so they are not
-  reintroduced. Consult before merging changes to internal/agent, internal/saas,
-  internal/repository, internal/wshub, or web/ live components.
+  constraints), or the React fleet UI. Also covers TimescaleDB hypertable
+  operations — restore / pg_upgrade / data-dir migration and the
+  timescaledb.restoring root-heap trap. It encodes the recurring bug classes hit
+  during the 2026-06-02..06-09 live-trading hardening week (plus the 2026-06-14
+  hypertable-routing incident) so they are not reintroduced. Consult before
+  merging changes to internal/agent, internal/saas, internal/repository,
+  internal/wshub, web/ live components, or any PG restore/migration runbook.
 ---
 
 # QuantLab Live-Trading Pitfalls
@@ -153,6 +156,49 @@ Rules:
 - Optional fields on view models (`mark_price_ms?: number`) must be `!= null`
   guarded before use in code paths that require the non-optional type, or `tsc`
   fails the build. (`8576cbe`)
+
+## G. TimescaleDB restore / hypertable ops
+
+Symptom: new bars "written but not found" by queries; `SELECT count(*) FROM ONLY
+klines` is non-zero; the same key exists in both the parent and a chunk; a data
+copy to a plain table explodes on a duplicate-key violation.
+
+Root cause: a PG restore ran `timescaledb_pre_restore()` (which sets
+`timescaledb.restoring = on` at the **database** level to disable insert-routing
+for fast bulk load) but `timescaledb_post_restore()` was never run. While
+`restoring = on`, every INSERT into a hypertable lands in the **parent root
+heap**, not a chunk. (Worked case 2026-06-14: 9805 stranded `klines` 1m bars +
+5 `portfolio_states` rows; see `docs/learn/LEARN-timescaledb-restoring-heap-trap.md`.)
+
+Rules:
+- After ANY PG restore / `pg_upgrade` / data-dir migration / rebuild-from-dump,
+  `SELECT timescaledb_post_restore()` is a **mandatory** closing step; then
+  reconnect and verify `SHOW timescaledb.restoring` is `off`. Bake it into the
+  restore runbook, not into tribal memory.
+- `SELECT count(*) FROM ONLY <hypertable>` is the health check — it MUST be 0.
+  Non-zero means insert-routing was inactive while rows were written. Treat it as
+  a startup/ops assertion for `klines` and `portfolio_states`.
+- A hypertable's parent and its chunks have **separate** pkey indexes (PG
+  inheritance enforces no cross-table uniqueness), so the same key can sit in
+  both, and `ON CONFLICT` against the parent does NOT see the chunk twin. Never
+  assume the hypertable pkey dedups across the parent/chunk boundary.
+- Migrating root-heap rows into chunks: `INSERT INTO h SELECT ... FROM ONLY h`
+  self-conflicts on the parent pkey (the source row is still in the parent) and
+  silently inserts 0 under `ON CONFLICT DO NOTHING`. Use a single
+  `WITH moved AS (DELETE FROM ONLY h RETURNING ...) INSERT INTO h SELECT ... FROM
+  moved` so rows leave the parent before re-insert.
+- Under `restoring = off`, `SELECT FROM <hypertable>` uses chunk-exclusion and
+  does NOT scan the parent root heap — so heap rows become invisible the moment
+  routing is fixed. Order matters: **migrate heap rows first, then rely on the
+  routing fix**, or you silently drop them. Count invariants must be written as
+  `chunk_after == chunk0 + (heap0 - dup0)`, not `full0 - dup0`.
+- `pg_dump -t <hypertable>` dumps only the parent root heap (76k rows came out as
+  9.8k) — copy a hypertable via `COPY (SELECT ... FROM <hypertable>)` (through the
+  inheritance view) or a Timescale-native tool, never `-t`.
+- Any production data migration runs inside a transaction with a flip-to-ROLLBACK
+  dry-run and a closing invariant assert (`DO $$ ... RAISE EXCEPTION ... $$`).
+  This class of bug hides until you measure: the dry-run here caught a 9776-row
+  data-loss path before it touched production. (`scripts/klines_heap_cleanup*.sql`)
 
 ## How to use this skill in review
 
