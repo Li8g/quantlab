@@ -448,6 +448,39 @@ curl -s -X POST http://<服务器IP>:8080/api/v1/instances/$INST/resume \
 
 反向顺序（SaaS 先停）会导致 agent 疯狂重连直到超时，日志噪音多且有未处理 fill 风险。
 
+### PostgreSQL 数据目录迁移 / 备份恢复后（TimescaleDB 必读）
+
+**强制步骤**：任何形式的 PG 恢复（`pg_restore`、`pg_upgrade`、迁移 data 目录、从 dump 重建）之后，**必须**在恢复完成后跑一次：
+
+```bash
+psql "$DSN" -c "SELECT timescaledb_post_restore();"
+# 之后重连，验证：应为 off + 新插入落 chunk
+psql "$DSN" -c "SHOW timescaledb.restoring;"
+```
+
+**为什么**：TimescaleDB 恢复流程会 `timescaledb_pre_restore()` 把数据库级 `timescaledb.restoring = on`，**这会关闭 hypertable 的插入路由钩子**——所有 INSERT 直接落 hypertable 父表的根堆（root heap），不再进 chunk。漏跑 `post_restore` 会让 `klines` / `portfolio_states` 的**每条新写都进父堆**：
+
+- 该状态下 `SELECT FROM klines`（继承父表被扫）能查到这些行，看似正常；
+- 一旦后续修好路由，`SELECT` 改走 chunk-exclusion **不扫父堆** → 那些行变"查不到的孤儿"，等于静默丢数据；
+- PG 继承不跨父表+chunk 强制主键，父堆与 chunk 可同键并存，去重（`ON CONFLICT`）失效。
+
+**自检**（任何时候都应为 0）：
+
+```bash
+psql "$DSN" -c "SELECT count(*) FROM ONLY klines;"            # 期望 0
+psql "$DSN" -c "SELECT count(*) FROM ONLY portfolio_states;"  # 期望 0
+```
+
+非 0 即路由曾失效。清理已搁浅的根堆行（先 `post_restore` 修路由，再迁移）：
+
+```bash
+psql "$DSN" -f scripts/klines_heap_cleanup_preflight.sql      # 只读预检，先看分类
+psql "$DSN" -v ON_ERROR_STOP=1 -f scripts/klines_heap_cleanup.sql
+psql "$DSN" -v ON_ERROR_STOP=1 -f scripts/portfolio_states_heap_cleanup.sql
+```
+
+> 历史背景：2026-06-14 发现生产 `klines` 根堆有 9805 行 1m bar 搁浅、`portfolio_states` 5 行，根因即一次 data 目录迁移后漏跑 `post_restore`。
+
 ---
 
 ## 分析页（可选诊断组件，optuna-dashboard）
@@ -510,6 +543,7 @@ chmod +x scripts/optuna_export_cron.sh   # 已带 +x，确认一下
 | delta_report 对账超阈值，自动 kill | 查 `delta_report_reconcile_summary` 日志里 `max_managed_drift_bps`；正常 in-flight fill 引起的瞬时漂移可调高 `freeze_tolerance_bps` |
 | `/instances/$INST/start` 返回 422 | 可能无 deployed champion；先 deploy-champion |
 | `deploy-champion` 返回 422 `price_cap_bps is below the champion's slippage_bps` | champion 的 effective `slippage_bps` > `orders.price_cap_bps`（缺省 5bps）；调高 `orders.price_cap_bps` 至 ≥ 该 slippage 后重启，或换 slippage ≤ cap 的 champion |
+| 新 K 线写入后查询查不到 / `SELECT count(*) FROM ONLY klines` 非 0 / 出现同键重复 | PG 恢复后漏跑 `timescaledb_post_restore()`，`timescaledb.restoring=on` 致插入落 hypertable 父堆；见运维操作「PostgreSQL 数据目录迁移 / 备份恢复后」一节修复 |
 
 ---
 
