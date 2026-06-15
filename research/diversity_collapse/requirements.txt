@@ -1,0 +1,4 @@
+# diversity_collapse.py — reuse research/optuna_toy/.venv (already satisfies these).
+psycopg[binary]
+PyYAML
+numpy
