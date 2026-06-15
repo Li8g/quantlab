@@ -536,9 +536,11 @@ func (s *Service) executeEpoch(
 }
 
 // engineConfigFromRequest maps the HTTP request to EngineConfig, honoring
-// the request's per-task tuning knobs (PopSize, MaxGen, EliteRatio) and
-// falling back to DefaultConfig for everything else (mutation ramp,
-// early-stop, fatal-audit defaults).
+// the request's per-task tuning knobs (PopSize, MaxGen, EliteRatio, and the
+// optional fatal-audit / early-stop overrides) and falling back to
+// DefaultConfig for everything else (mutation ramp, defaults). Early-stop
+// overrides gate only when the loop stops, not any gene's score — no
+// fitness_version event.
 func (s *Service) engineConfigFromRequest(req api.CreateEvolutionTaskRequest, epochSeed int64) engine.EngineConfig {
 	cfg := engine.DefaultConfig()
 	cfg.PopSize = req.PopSize
@@ -547,6 +549,12 @@ func (s *Service) engineConfigFromRequest(req api.CreateEvolutionTaskRequest, ep
 	cfg.EpochSeed = epochSeed
 	if req.FatalAuditSampleRate != nil {
 		cfg.FatalAuditSampleRate = *req.FatalAuditSampleRate
+	}
+	if req.EarlyStopPatience != nil {
+		cfg.EarlyStopPatience = *req.EarlyStopPatience
+	}
+	if req.EarlyStopMinDelta != nil {
+		cfg.EarlyStopMinDelta = *req.EarlyStopMinDelta
 	}
 	return cfg
 }

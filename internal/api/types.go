@@ -33,6 +33,14 @@ type CreateEvolutionTaskRequest struct {
 	OosDays              *int                `json:"oos_days,omitempty"`
 	FatalAuditSampleRate *float64            `json:"fatal_audit_sample_rate,omitempty"`
 
+	// Early-stop tuning. nil → engine.DefaultConfig (Patience=5,
+	// MinDelta=0.001). These gate only WHEN the generation loop stops, not
+	// the score of any gene — overriding them is not a fitness_version event.
+	// Patience=0 disables early-stop (and the mutation ramp); see
+	// engine/convergence.go.
+	EarlyStopPatience *int     `json:"early_stop_patience,omitempty"`
+	EarlyStopMinDelta *float64 `json:"early_stop_min_delta,omitempty"`
+
 	// Plan-construction overrides. All nil → server-side defaults from
 	// epoch.DefaultDefaults() (WarmupDays=365, LotStep=LotMin=0.00001,
 	// InitialUSDT=10000, DCA={10000, 0}). Setting any of them is a
