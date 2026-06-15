@@ -1,7 +1,9 @@
 # 实验规划:收敛判定 × 种群多样性 × 容量扩展(2026-06-12)
 
-> 状态:**W2 已完成(2026-06-15,判决=第二行:Niching 降级,W1 是下一步);
-> W1/W3 未开工**。来源:optuna_ga_meta 首轮结论(README §7:
+> 状态:**W2 + W1 均已完成(2026-06-15)。W2 判决=Niching 降级;W1 判决=关闭
+> 此线(~0.83 平台是真实上限,不改 EarlyStop 默认)。合起来:平台非早停/塌缩
+> 伪影 → 下一步只剩 W3(扩容×抗过拟合),W3b gated on mainnet,W3a 可先行。**
+> 来源:optuna_ga_meta 首轮结论(README §7:
 > "真约束是 EarlyStop 收敛检测而非 (pop, ratio)")+ MRA 终局判决
 > (mra_ab README §12:容量扩展须配更强抗过拟合)+ 用户 2026-06-12 定向。
 > 挂靠:LEARN-ga-rl-bayesian §12.4 排序(本计划 = item ③ 的后续 + §12.3-③
@@ -51,6 +53,15 @@ Fatal / Fingerprint),50 种 (pop, ratio) 配置 × 逐代全种群基因,正好�
 量级:半天(脚本 + 读数)。
 
 ## W1(第二):收工规则(EarlyStop)扫描
+
+> **✅ 已完成 2026-06-15** — Go 改动(`early_stop_patience`/`early_stop_min_delta`
+> 加进 `CreateEvolutionTaskRequest` + `epoch.engineConfigFromRequest` 透传,
+> additive、无 fitness_version 事件)+ 网格扫描落地 `research/earlystop_sweep/`
+> (45 trials,meta saas :8090)。**判决 = 关闭此线:patience 20 vs 5 分差
+> Δmean=+0.0025/Δmax=+0.0014 均 ≤ 2σ=0.0066 → ~0.83 平台是 B=7140 真实上限,
+> 现役默认(patience=5/min_delta=0.001)已在 Pareto 拐点,不改默认。** 唯一明确坏
+> 旋钮 = min_delta=1e-2(过粗、早收)。数字权威 = `research/earlystop_sweep/README.md`
+> §结果 + `out/earlystop_summary.csv`。
 
 **问题**:`EarlyStopPatience=5 / MinDelta=0.001`(engine DefaultConfig)
 是不是过早判定"无进展"?多给耐心能否突破 0.83 平台,还是平台就是该预算
@@ -124,7 +135,7 @@ trial 实测)→ 收工规则确实过严,改默认值(纯 config,无版本事�
 | 序 | 工作流 | Go 改动 | 量级 | gate |
 |---|---|---|---|---|
 | 1 | W2 多样性塌缩测量 ✅(2026-06-15,判决=Niching 降级) | 无 | ~半天 | 无(数据已就位) |
-| 2 | W1 EarlyStop 扫描 | 小(2 个 additive 请求字段) | ~1 天(含 3h 跑) | W2 读数先出 |
+| 2 | W1 EarlyStop 扫描 ✅(2026-06-15,判决=关闭此线,平台为真上限) | 小(2 个 additive 请求字段) | ~1 天(含 3h 跑) | W2 读数先出 |
 | 3 | W3a 抗过拟合协议模板 | 无 | ~1 天 | 无,可与 W1 并行 |
 | 4 | W3b 降频加维实验 | 无(新 strategy 另算) | 数天 | W3a + mainnet 摩擦数据 |
 
