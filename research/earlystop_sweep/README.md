@@ -96,4 +96,23 @@ cd research/earlystop_sweep
 突破只能走 W3(扩容 × 更强抗过拟合),而 W3b gated on mainnet 摩擦数据;W3a
 (抗过拟合协议模板)可先行。RL/Bandit 维持不动。
 
-数字权威 = 本节 + `out/earlystop_summary.csv` + `analyze.py`;判决表(上)冻结不改。
+### "0.83" 是多大?—— IS alpha 直观读数(`collect_is_alpha.py`)
+
+ScoreTotal 是 GA 的**搜索目标**(log-return blend + 一致性惩罚),没有满分刻度,
+"0.83" 不可解释。把每个 trial 的 **IS alpha**(策略 vs DCA 的年化超额收益,与
+RunOOS 同口径,源 `EvaluationLayer.AlphaBreakdown`)按四窗 crucible 权重
+(.10/.20/.30/.40)加权成 weight-matched 标量,给平台配人话数:
+
+- **~0.83 平台 ≈ +1.7%/yr 加权 IS alpha**(全 45 trial:mean +1.67%、min +1.12%、
+  max +1.94%/yr)。alpha 与 ScoreTotal **单调同向**(最高分 trial13 0.8354 = 最高
+  alpha +1.94%/yr;最低 trial9 0.8052 = +1.12%)——印证 ScoreTotal 是 alpha 的忠实
+  代理。
+- **edge 集中在 5y 窗**(各 trial 稳定 ~+4%/yr);6m 正但噪声大,2y 微负,10y
+  近零~微正。
+- **口径警示**:这是**样本内、扣 10/5bps 费率前后但未过 OOS、未过部署摩擦护栏**
+  的数。上线判据仍是 `oos_alpha_monthly + decision_color`(绿 ≥ +5%/yr),与本数
+  不同轴。+1.7%/yr 让"平台天花板很矮"这件事变直观——更说明杠杆在 W3 容量,不在
+  旋钮。
+
+数字权威 = 本节 + `out/earlystop_summary.csv` + `out/earlystop_is_alpha.csv` +
+`analyze.py` + `collect_is_alpha.py`;判决表(上)冻结不改。
