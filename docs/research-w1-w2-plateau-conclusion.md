@@ -1,4 +1,4 @@
-# W1 + W2 结论:~0.83 ScoreTotal 平台是真实天花板(2026-06-15)
+# W1 + W2 + W3c 结论:~0.83 ScoreTotal 平台是真实天花板(2026-06-15;W3c 2026-06-16 补)
 
 > **一句话**:W2 排除"种群多样性塌缩"、W1 排除"早停收工过严"——两者合论,
 > ~0.83 的 IS `ScoreTotal` 平台**不是搜索流程的伪影**,是 `B=7140` 预算 ×
@@ -51,7 +51,8 @@
 
 这是一个**排除法**结论,不是直接测出来的:
 
-> 搜索没偷懒(W1:早停不急)+ 种群没退化(W2:多样性够)⇒ 流程这边查不出毛病
+> 搜索没偷懒(W1:早停不急)+ 种群没退化(W2:多样性够)+ 换分辨率不扩容
+> (W3c:1d 与 1h 冠军日频收益 ρ=0.90)⇒ 流程/观测这边查不出毛病
 > ⇒ 0.83 只能是问题本身给的客观上界。
 
 天花板由三件被钉死的事**共同**决定,少一个都不成立:
@@ -62,7 +63,17 @@
 | **数据** | 单 pair(BTCUSDT 1h)的信息量 | 换/加数据源 |
 | **13 维容量** | 染色体只有 13 个基因,策略表达力硬上限 | 给染色体加维度 |
 
+**W3c 已替"数据"这一行排掉一个便宜假设**:换更细分辨率(1h)算不算一种扩容?
+答案是不算——1d/1h 冠军日频 ρ=0.90,换采样率看的是同一段 edge(`research/w3c_resolution/`)。
+所以"数据"约束指的是**真·新数据/新信息**,不是同一数据的不同颗粒度。
+
 → **下一步只剩 W3(扩容 × 强抗过拟合)**。但 MRA 实验已警告:盲目加维,多出的容量会被 IS 过拟合吃掉(三臂选拔全落噪声区间)。故 **W3a(抗过拟合协议模板)可先行;W3b(降频加维实验)gated on mainnet 摩擦数据**。RL/Bandit 维持不动。
+
+> **这对现役冠军意味着什么(Q1,2026-06-16)**:13 维调参空间已见底,逐维有约
+> 5/13 顶在 bound 边上(详见 `LEARN-strategy-directions-survey.md` §6.0)。平台冠军
+> IS alpha ≈ +1.7%/yr,离上线绿 +5%/yr 差 ~3 个点——**这缺口是"换工具"问题,不是
+> "调参"问题**。扩容要的燃料(未用的 Binance 数据 × 对应策略族)整理为
+> `LEARN-strategy-directions-survey.md` §6 数据×策略族矩阵。
 
 ---
 
@@ -90,7 +101,8 @@ DecisionColor 阈值(`verification/oos.go`):绿 = 年化月度 alpha ≥ **+5%/y
 
 ## 后续 / 已知缺口
 
-- **W3a 可先行**(research/ 零 Go 改动);**W3b** 两个 gate(W3a 协议就绪 + mainnet 摩擦数据)都开才动工。候选池见 `docs/learn/LEARN-strategy-directions-survey.md`(日/周线 TSM 首选)。
+- **W3c 多分辨率探针已完成(2026-06-16)**:判决=关闭多分辨率线(ρ=0.90≫0.5,Path A 不立项)。新增只读 `cmd/returns-export` + `research/w3c_resolution/`(setup/probe/README)。详见该目录 README 与 `LEARN-strategy-directions-survey.md` §6.4。
+- **W3a 可先行**(research/ 零 Go 改动);**W3b** 两个 gate(W3a 协议就绪 + mainnet 摩擦数据)都开才动工。候选池 + **数据×策略族矩阵**见 `docs/learn/LEARN-strategy-directions-survey.md`(§6;日/周线 TSM 首选)。
 - **研究 harness 缺口(已核实 2026-06-15)**:`earlystop_summary.csv` 每 trial 只记 `score_total`,未捞超 DCA alpha。核实链路后的实情:
   - **OOS 跑了,但是空的**。`verification.RunOOS` 在 `epoch/service.go:424` **无条件**调用、结果 marshal 进 `full_package_json`——所以"跑没跑"答案是跑了。**但**两个 meta harness(`optuna_ga_meta.py` / `earlystop_sweep.py`)的请求体都**不发 `oos_days`** → `req.OosDays=nil` → plan 不建 OOS 窗 → `RunOOS` 立即 `status=insufficient_data`,`oos_alpha_monthly` / `oos_alpha_weekly` / `decision_color` **全 nil**。(即便发了 config `oos_days:60`,也 < `MinOOSDays=90` → 同样 insufficient_data。)所以**真·OOS 上线判据在现有 meta 数据里取不到**,要它必须 `oos_days≥90` 重跑(且需足够的 OOS 后段历史 + warmup 余量)。
   - **但 IS alpha 现成可捞**。`verification.RunISAlphaBreakdown` 在 `service.go:474` 也**无条件**算,把每个 IS 窗的年化 strat-vs-DCA alpha(`alpha_monthly_ann` / `alpha_weekly_ann`)marshal 进 `full_package_json`。这是 **in-sample(带乐观偏差,不是 OOS 上线判据)**,但它就是那个"超 DCA alpha"的直观数,**无需重跑即可捞**。

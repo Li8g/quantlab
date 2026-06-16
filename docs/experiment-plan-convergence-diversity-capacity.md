@@ -4,7 +4,12 @@
 > 此线(~0.83 平台是真实上限,不改 EarlyStop 默认;IS alpha 直观读数 ≈ +1.7%/yr,
 > 长窗仅 +0.8%)。合起来:平台非早停/塌缩
 > 伪影 → 下一步只剩 W3(扩容×抗过拟合),W3b gated on mainnet,W3a 可先行。
-> 下一步(2026-06-16 定)= W3c 多分辨率相关性探针(零新代码,见 W3 节)。**
+> **W3c 多分辨率相关性探针已完成(2026-06-16):ρ(1d vs 1h 冠军日频收益)=+0.8984
+> [90% CI 0.87–0.93] ≫ 0.5 阈值 → 判决=关闭多分辨率线(Path A 不立项);换采样率
+> 不是有效扩容。数字权威=`research/w3c_resolution/README.md` + out/w3c_summary.json。
+> 杠杆确认在 W3 真扩容(新策略族,见 LEARN-strategy-directions-survey)。**
+> (注:探针非"零新代码"——per-bar 收益序列不出 HTTP[json:"-"],新增只读
+> `cmd/returns-export` 复用 RunStress 的 CaptureReturns 路径导出,不碰 hash/version。)
 > 来源:optuna_ga_meta 首轮结论(README §7:
 > "真约束是 EarlyStop 收敛检测而非 (pop, ratio)")+ MRA 终局判决
 > (mra_ab README §12:容量扩展须配更强抗过拟合)+ 用户 2026-06-12 定向。
@@ -230,7 +235,7 @@ trial 实测)→ 收工规则确实过严,改默认值(纯 config,无版本事�
 | 2 | W1 EarlyStop 扫描 ✅(2026-06-15,判决=关闭此线,平台为真上限) | 小(2 个 additive 请求字段) | ~1 天(含 3h 跑) | W2 读数先出 |
 | 3 | W3a 抗过拟合协议模板 | 无 | ~1 天 | 无,可与 W1 并行 |
 | 4 | W3b 降频加维实验 | 无(新 strategy 另算) | 数天 | W3a + mainnet 摩擦数据 |
-| 5 | **W3c 多分辨率相关性探针**(2026-06-16 立项,下一步) | **无**(复用 sigmoid_v1@1d/@1h) | ~半天 | **无**(零新代码/零 mainnet);ρ 结论再 gate Path A/B |
+| 5 | **W3c 多分辨率相关性探针** ✅(2026-06-16,判决=关线,ρ=+0.90≫0.5) | 小(只读 `cmd/returns-export`,非"零新代码") | ~半天 | 无;ρ>0.5 → Path A 不立项 |
 
 与 §12.4 旧表的关系:item ③ 完结后的自然延伸;item ④ 工具(cscv.py)被
 W3a 消费;item ⑤(GT-Score 离线证据)并入 W3a 协议考虑。

@@ -339,7 +339,70 @@ W3a 最重要的不是某个公式,而是**跑前冻结**:
 这张表的价值在于让研究者少问"这次能不能破例",多问"这次是否真的过闸"。
 对 QuantLab 当前阶段,这比再多开几个策略方向更重要。
 
-## 6. 参考来源
+## 6. 数据 × 策略族矩阵 + W3c 收尾(2026-06-16)
+
+本节是 §1–§4 主排序的**数据视角补充**:把"做哪个策略族"和"需要喂什么数据"
+对上,顺带收尾多分辨率探针。
+
+### 6.0 为什么现在谈数据 —— 调参空间已见底
+
+W1+W2+W3c 三个实验联合证明:现役 `sigmoid_v1` 的 **13 维参数空间已被搜尽**。
+量化:ScoreTotal 平台 ≈ 0.83,W1 把搜索耐心 5→20 只动 +0.0025(≤2σ 噪声),
+多个独立 seed 收敛到同一得分(W2:基因散布各异但分数收敛)。一条平台冠军
+逐维对照 bounds,约 5/13 维**顶在盒子边上**(A1≈−1、MAVShort=50=max、
+MicroReservePct=0.05=min、EMAShort=92、MacroInject=862)——最优点想出盒子但被
+box 拦住。
+
+> **含义:平台冠军的 IS alpha ≈ +1.7%/yr,离上线绿灯 +5%/yr 差 ~3 个点;
+> 这缺口不可能靠重调这 13 维填上(已证),只能扩容。而扩容要燃料 = 新数据。**
+> 唯一一条没测过的便宜调参杠杆 = 放宽几个顶边界的 bound 再跑(MAVShort>50 等),
+> 但部分边界是语义边界(MicroReservePct<0 无意义),且 W 系列指向数据/容量约束,
+> **大概率只挤出零点几个点,值得半天否掉、别指望翻盘**。
+
+### 6.1 Binance 数据盘点(按"离我们多近"分档,越前越便宜)
+
+| 档 | 数据 | 当前状态 | 恢复成本 | 出处 |
+|---|---|---|---|---|
+| **0** | High / Low / Volume / quote_volume / num_trades | **已入库,但策略无视**(`sigmoid_v1` 只吃 Close+少量 Open) | 无(已在 `klines` 表) | `internal/strategies/sigmoid_v1/*` |
+| **1** | taker_buy_base / taker_buy_quote(主动买盘占比 = order-flow imbalance) | **导入时解析了却被丢弃**(`store.KLine` 无此列) | 加 2 列 + 持久化(parse 现成) | `internal/data/binance_archive.go:277-280` |
+| **2** | 永续:funding rate / open interest / 多空比 / liquidations / basis;盘口 L2 depth;aggTrades tick;期权 DVOL | **完全没抓**(datafeeder 只抓 spot kline) | 新客户端 + 新表(中~高) | — |
+| **3** | 其他交易对的 kline(横截面) | **没抓,但现成 datafeeder 管线能抓** | 多 pair ingest(Appendix B `pair` 类型 deferred) | `cmd/datafeeder` |
+
+### 6.2 数据 × 策略族矩阵
+
+| 策略族(survey §) | 吃什么数据 | 档 | 已有? | ingest 成本 | 边界影响 | 优先级 / gate |
+|---|---|---|---|---|---|---|
+| 日/周线 TSM + vol target(§1.1) | Close(+High/Low/Vol 可选) | 0 | ✅全 | 无 | **新策略族**(独立 fitness_version,不碰 sigmoid) | **首选**,W3a |
+| 低频 breakout / ATR channel(§4.3) | High/Low/Close | 0 | ✅全(High/Low 已存未用) | 无 | 新策略族 | TSM 兄弟,W3a |
+| 风险 overlay(§4.4) | Close/High/Low/Vol | 0 | ✅全 | 无 | overlay 层(非独立 alpha) | 实盘存活,贴现有安全工程 |
+| **order-flow 探针**(新) | taker_buy_base/quote | 1 | ⚠️解析了丢了 | 加 2 列(便宜) | 新特征 → 新策略族或新维 | **最便宜的新数据探针** |
+| 日内季节性 mask(§1.5) | kline 时间戳 | 0 | ✅全 | 无 | mask | W3a 试刀 / 反例靶 |
+| funding carry(§1.2) | funding rate(+mark/basis) | 2 | ❌没抓 | 永续客户端+funding 史(中) | 新交易面 + 新策略族 | 现货主线稳后 |
+| 横截面 TSM(§1.1 升级) | 多 pair kline | 3 | ❌(管线可抓) | 多 pair ingest | 新策略族 | 与配对共享基建 |
+| BTC-ETH 配对(§1.3) | 多 pair kline | 3 | ❌(管线可抓) | 多 pair + 双腿执行 | 新策略族 + 多资产账本 | 基建 gate |
+| 链上 regime(§1.4) | MVRV/SOPR/流入(**非 Binance**) | 档外 | ❌无源 | 外部数据源 + 费用 | regime 维(加 TSM) | 严格 W3a,单变量增量 |
+| ~~多分辨率 ensemble~~(W3c) | 1d/1h kline | 0 | ✅全 | 无 | — | **已关:ρ=0.90,非扩容** |
+
+读法:**档 0/1 是几乎免费的存量数据**(适合扩容前的便宜探针),**档 2/3 才是新策略族
+真正缺的燃料**——而 §1 主排序里靠后的方向(carry / 配对 / 横截面)之所以靠后,
+正是因为它们卡在档 2/3 的基建上。survey 主排序与本矩阵一致,不改。
+
+### 6.3 边界铁律(复述,避免误用矩阵)
+
+任何把新数据**接进 `sigmoid_v1` 的 fitness** 的改动都会 **bump fitness_version +
+触发冠军重测**(CLAUDE.md 不变量)。所以正解是:**让新策略族去消费新数据,老基因
+一字不动**。档 0/档 1 虽是免费存量,塞进老 fitness 同样会触发 version 事件——它们的
+正确用法是喂给一条**新策略**(如 order-flow / breakout),而非给 sigmoid 硬加维。
+
+### 6.4 W3c 收尾:多分辨率不在候选池
+
+W3c 探针判决:1d 与 1h 冠军日频收益 **ρ=+0.8984**[CI 0.87–0.93]≫0.5 → **关闭
+多分辨率线**(数字权威 `research/w3c_resolution/README.md`)。换采样率不是新策略族、
+也不是新数据,本就不在本 survey 候选池;它的否决只是再次确认**杠杆在"换一个东西看"
+(新策略族 × 新数据),不在"换个颗粒度看同一个东西"**。1m 执行择时层是另一条独立线
+(gated on mainnet,不进 alpha fitness),与本矩阵正交。
+
+## 7. 参考来源
 
 - [Cryptocurrency as an Investable Asset Class (arXiv 2025)](https://arxiv.org/pdf/2510.14435)
 - [Cryptocurrency Trading: A Comprehensive Survey (Financial Innovation)](https://link.springer.com/article/10.1186/s40854-021-00321-6)
