@@ -70,6 +70,12 @@ func (r *CreateEvolutionTaskRequest) Validate() error {
 	if r.OosDays != nil && *r.OosDays < 1 {
 		return errors.New("oos_days, if set, must be >= 1")
 	}
+	if r.EarlyStopPatience != nil && *r.EarlyStopPatience < 0 {
+		return errors.New("early_stop_patience, if set, must be >= 0")
+	}
+	if r.EarlyStopMinDelta != nil && *r.EarlyStopMinDelta < 0 {
+		return errors.New("early_stop_min_delta, if set, must be >= 0")
+	}
 	if r.WarmupDays != nil && *r.WarmupDays < 1 {
 		return errors.New("warmup_days, if set, must be >= 1")
 	}

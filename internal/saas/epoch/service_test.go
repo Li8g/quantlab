@@ -7,12 +7,40 @@ import (
 	"time"
 
 	"quantlab/internal/api"
+	"quantlab/internal/engine"
 	"quantlab/internal/fitness"
 )
 
 // lockFor and the (strategy, pair) mutex are the only Service knobs
 // safely testable without a live DB. CreateAndRunTask happy-path
 // coverage is deferred to a //go:build integration test (DB required).
+
+func TestService_engineConfigFromRequest_EarlyStopPassthrough(t *testing.T) {
+	s := &Service{}
+	base := api.CreateEvolutionTaskRequest{PopSize: 10, MaxGenerations: 5, EliteRatio: 0.1}
+
+	// nil overrides → engine defaults
+	def := engine.DefaultConfig()
+	cfg := s.engineConfigFromRequest(base, 42)
+	if cfg.EarlyStopPatience != def.EarlyStopPatience || cfg.EarlyStopMinDelta != def.EarlyStopMinDelta {
+		t.Fatalf("nil overrides should fall back to defaults: got patience=%d min_delta=%v",
+			cfg.EarlyStopPatience, cfg.EarlyStopMinDelta)
+	}
+
+	// set → honored, including patience=0 (disables early-stop)
+	p, d := 0, 0.05
+	over := base
+	over.EarlyStopPatience = &p
+	over.EarlyStopMinDelta = &d
+	cfg = s.engineConfigFromRequest(over, 42)
+	if cfg.EarlyStopPatience != 0 || cfg.EarlyStopMinDelta != 0.05 {
+		t.Fatalf("overrides not honored: patience=%d min_delta=%v",
+			cfg.EarlyStopPatience, cfg.EarlyStopMinDelta)
+	}
+	if cfg.PopSize != 10 || cfg.MaxGenerations != 5 || cfg.EpochSeed != 42 {
+		t.Fatalf("base knobs not mapped through: %+v", cfg)
+	}
+}
 
 func TestService_lockFor_SameTupleReturnsSameMutex(t *testing.T) {
 	s := &Service{locks: map[string]*sync.Mutex{}}

@@ -61,6 +61,10 @@ __pycache__/
 *.pyc
 *.pyo
 
+# W3c per-bar return dumps are large (~2MB) regenerable intermediates;
+# the authoritative result is out/w3c_summary.json (committed).
+research/w3c_resolution/out/returns_*.csv
+
 # --- Logs & temp ---
 *.log
 tmp/

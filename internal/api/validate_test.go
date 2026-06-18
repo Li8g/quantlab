@@ -54,6 +54,8 @@ func TestCreateEvolutionTaskRequest_Validate(t *testing.T) {
 			r.FatalAuditSampleRate = f64Ptr(1.5)
 		}},
 		{"oos_days zero", func(r *CreateEvolutionTaskRequest) { r.OosDays = intPtr(0) }},
+		{"early_stop_patience neg", func(r *CreateEvolutionTaskRequest) { r.EarlyStopPatience = intPtr(-1) }},
+		{"early_stop_min_delta neg", func(r *CreateEvolutionTaskRequest) { r.EarlyStopMinDelta = f64Ptr(-0.001) }},
 		{"warmup_days zero", func(r *CreateEvolutionTaskRequest) { r.WarmupDays = intPtr(0) }},
 		{"lot_step zero", func(r *CreateEvolutionTaskRequest) { r.LotStep = f64Ptr(0) }},
 		{"lot_step neg", func(r *CreateEvolutionTaskRequest) { r.LotStep = f64Ptr(-0.001) }},
@@ -75,6 +77,27 @@ func TestCreateEvolutionTaskRequest_Validate(t *testing.T) {
 				t.Errorf("expected error for %q, got nil", tc.name)
 			}
 		})
+	}
+}
+
+func TestCreateEvolutionTaskRequest_EarlyStopBoundariesOK(t *testing.T) {
+	// patience=0 (disables early-stop) and min_delta=0 are both valid.
+	r := CreateEvolutionTaskRequest{
+		StrategyID:        "demo",
+		Pair:              "BTCUSDT",
+		Interval:          "1h",
+		PopSize:           100,
+		MaxGenerations:    10,
+		EliteRatio:        0.05,
+		FatalMDD:          0.7,
+		TakerFeeBPS:       10,
+		SlippageBPS:       5,
+		SpawnMode:         resultpkg.SpawnModeRandomOnce,
+		EarlyStopPatience: intPtr(0),
+		EarlyStopMinDelta: f64Ptr(0),
+	}
+	if err := r.Validate(); err != nil {
+		t.Fatalf("expected patience=0/min_delta=0 to validate, got %v", err)
 	}
 }
 

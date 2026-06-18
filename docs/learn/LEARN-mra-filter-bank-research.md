@@ -1,24 +1,31 @@
-# LEARN — 多尺度分解替代均线作 GA 维度:评估与跟进(MRA filter bank)
+# LEARN — 因果多尺度基约束 GA 特征空间:MRA filter bank 评估与跟进
 
 > 类型:研究评估 + 跟进文档(非规范规格)。
 > 来源:2026-06-11 对"用泰勒逼近或小波/傅里叶变换替代均线(小时/日/周/月线)
 > 作为 GA 维度"这一想法的评估对话,整理沉淀。
 > 状态:**评估完成;A/B 两阶段(ridge + optuna)全部跑完(2026-06-12)。
 > 终局判决 = 预注册判决表 row 4(介于其间):不立项 mra_v1、不弃案,等 mainnet
-> 实盘偏差数据后复议,证据偏 H0——详 §6 表 item 4 与 `research/mra_ab/README.md` §12**。
+> 实盘偏差数据后复议,证据偏 H0——详 §7 表 item 4 与 `research/mra_ab/README.md` §12**。
 > 前提事实:13 维染色体下 GA 的 CPU 负荷有余量(用户实测),表达力扩容在算力上可行。
 > 执行排序:建议挂入 `LEARN-ga-rl-bayesian-preliminary-research.md` §12.4 序列
 > (依赖关系上与 item 4 CPCV/PBO 共享反泄漏框架,可并行)。
+> 2026-06-13 复盘口径:不再表述为"用 DSP 替代均线";准确表述为"用因果多尺度基
+> 约束 GA 的特征空间"。1h MRA 证据不支持立项,储备方向转为低频多尺度
+> 风险/趋势确认。
 
 ---
 
 ## 0. 一句话结论
 
-**方向有真实价值,但价值排序是 因果小波 > 傅里叶 > 泰勒;且最优落地不是引入小波
-机械,而是"固定 dyadic EMA filter bank + 进化权重"——它在数学上就是小波式多分辨
-分析(MRA)的 IIR 化身,拿到小波想法约九成收益,付出约一成工程与正确性风险。**
-想法的真实价值来自"固定多尺度基 + 进化权重"这个结构转换(把 GA 从"搬滤波器闸门"
-改为"调音台推子"),而不是来自变换本身的数学异域性。
+**本方向保留,但不按"用 DSP 替代均线"立项。更准确的口径是"用因果多尺度基
+约束 GA 的特征空间":固定少数 dyadic、因果、可回放的尺度基,让 GA 调少量
+权重或 risk overlay,而不是把小波/傅里叶/HHT/Savitzky-Golay 的动态分解参数
+塞进染色体。**
+
+方向的真实价值来自"固定多尺度基 + 进化权重"这个结构转换(把 GA 从"搬滤波器
+闸门"改为"调音台推子"),而不是来自变换本身的数学异域性。2026-06-12 的
+1h A/B 结果说明:有弱谱形,但净摩擦、DSR、PBO 都不支持 mra_v1 立项;后续只
+作为低频多尺度风险/趋势确认方向储备。
 
 ## 1. framing 校正:现状已是尺度搜索
 
@@ -251,7 +258,7 @@ MAV 周期 bank 化(波动率通道同手法)留 v2。
 
 1. **别再加表达力。** 本轮最值钱的教训:容量不是瓶颈,加容量只喂过拟合;
    "换更花哨的特征/模型"类想法默认搁置。
-2. **复议前置 = 验证机械升级(CPCV/PBO,§6 表 #8)。** anchored 5 折高度
+2. **复议前置 = 验证机械升级(CPCV/PBO,§7 表 #8)。** anchored 5 折高度
    重叠,不是 5 个独立证人;CPCV/PBO 直接回答"这成绩有多大概率是挑出来的
    运气",框架可复用本脚本。
 3. **挖 alpha 的方向是"降频"而不是"增维"。** 未用上的线索:h=72 信号比
@@ -260,7 +267,84 @@ MAV 周期 bank 化(波动率通道同手法)留 v2。
 4. **等 mainnet 实盘偏差数据(预注册的复议扳机)**:真实成交偏差能校准模拟
    器的摩擦假设(10+5bps)偏松还是偏紧,直接决定第 3 条值不值得做。
 
-## 6. 跟进清单
+## 6. 2026-06-13 复盘:从 DSP 替代均线到因果多尺度基
+
+### 6.1 本地证据归纳
+
+本轮实验失败不等于小波/滤波思想错误;失败点在频率、摩擦和验证纪律。本文前半段
+已经把泰勒/傅里叶/小波收敛到 EMA filter bank:固定 dyadic span,GA 只调各频段
+权重(§3)。这个形态仍是正确的工程收敛,因为它把动态分解参数冻结为少数因果、
+可回放的尺度基。
+
+`research/mra_ab/README.md` 给出的证据更具体:
+
+1. ridge 找到了相对稳定的"12-24h 动量 × 24-48h 反转"谱形,但实费率下
+   10/10 OOS alpha 为负;零摩擦下 7/10 为正。结论不是"完全没信号",而是
+   "信号弱、换手贵",在 1h 频率下净摩擦吃掉毛 alpha。
+2. Optuna 阶段 B 臂 IS 更好、OOS 不迁移,DSR 条款 0/5。B−A median
+   +1.23% 的名义达标被预注册第二条件拦下,说明先写判决表再跑实验的纪律有效。
+3. 谱形交叉验证部分成立、部分冲突:w0/w1 复现 ridge 锚,w2/w5 与 ridge 反号。
+   这应正式视为过拟合警报,而不是解释成"更复杂模型发现了更深规律"。
+4. CPCV/PBO 审计后,三臂 median PBO 约 39-47%,degradation slope 全负。
+   这说明 1h 级参数选拔接近挑噪声;即使某一折或某一臂看起来达标,也不应据此
+   立项。
+
+### 6.2 外部材料给出的信号
+
+- [W-Transformers](https://arxiv.org/abs/2209.03945)(Sasal et al., 2022)
+  用 MODWT 分解后建局部 Transformer,目标是处理非平稳时间序列和长程依赖。
+  这支持"多尺度分解仍是有效特征工程",但不支持"净摩擦 alpha 一定存在"。
+- [Image Processing Tools for Financial Time Series Classification](https://arxiv.org/abs/2008.06042)
+  用 wavelet transform 处理日内 log-return,做图像化、降噪和市场状态分类。
+  金融 ML 仍会用 wavelet,但其证明对象是分类/预测表现,不是 QuantLab 的小资金
+  可交易净收益。
+- [Wavelet transform convolution + channel attention + LSTM](https://arxiv.org/abs/2507.01973)
+  这类 2025 论文继续把 wavelet 作为降噪前端,再接深度模型和组合评估。对本仓的
+  直接启发是"可作为 research/ 诊断工具",不是把更大模型接进 GA。
+- [HHT/CEEMD 金融时间序列特征生成](https://arxiv.org/abs/2105.10871)
+  通过 intrinsic mode functions 与瞬时频率刻画多尺度结构。它的表达力更强,
+  但实盘因果、稳定性和复现复杂度也更高,不适合在当前 1h MRA 失败后立刻升级。
+- [PyWavelets signal extension modes](https://pywavelets.readthedocs.io/en/latest/ref/signal-extension-modes.html)
+  明确指出 DWT 前必须对有限信号做延拓,不同延拓会在边界引入 artifact;
+  [fastWavelets README](https://cran.r-project.org/web/packages/fastWavelets/readme/README.html)
+  也把 boundary-affected coefficients 作为预测建模前要处理的对象。这强化了
+  本文 §2.3 的边界/重绘风险。
+- [SciPy `filtfilt`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.filtfilt.html)
+  是前向+后向滤波,零相位但不是单向因果信号;漂亮的零滞后滤波在回测里天然危险。
+- [SciPy `savgol_filter`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.savgol_filter.html)
+  暴露 window、polyorder、deriv、mode 等自由度。对低信噪比价格序列,SG/Taylor
+  slope 很容易退化为噪声放大器。
+- [moving-average trading rule 研究](https://arxiv.org/abs/1907.00212)
+  强调 lookback 期限会改变捕捉 autocorrelation 还是 drift 的性质;这与本轮从
+  1h 转向 12h/1d 以上低频复议的判断一致。
+
+### 6.3 执行口径
+
+1. **不要复活 1h MRA。** 证据已经足够:有弱谱形,但净摩擦、DSR、PBO 都不支持
+   立项。继续在 1h 上加小波、HHT、傅里叶、SG 只会扩大搜索空间。
+2. **DSP 的角色降级为尺度选择器。** FFT / wavelet / HHT 可以在 `research/`
+   里观察哪些周期/尺度稳定;进入 GA 的只应是少数固定、因果、可回放的尺度基。
+3. **下一次复议从 12h/1d 起步。** 本地 h=72 线索比 h=24 更顺,外部 MA 研究也
+   指向更长 lookback 更可能承载 autocorrelation。下一版问题应是"同一谱形在更
+   低换手下能否活过净摩擦",而不是"特征能否更聪明"。
+4. **保留多尺度一致性,少做多尺度打分。** 例如 6h/12h/24h/48h 多个尺度同向时
+   提高仓位,尺度冲突时降仓。这更像 risk overlay / regime confidence,比让 GA
+   直接拼频段权重更稳。
+5. **傅里叶只做季节性诊断。** 8h funding、UTC 时段、周内效应可用 FFT/STFT
+   离线找候选周期;实盘信号应转成固定时段 mask 或低频规则,再过 W3a。
+6. **Taylor / Savitzky-Golay 只做 sanity baseline。** 可以做 one-sided SG
+   slope,与 EMA slope / logReturn 比较;不建议作为新 GA 维度,因为自由度多、
+   边界处理复杂,收益解释也不比"动量/加速度"清楚。
+7. **W3a 模板加入"谱形稳定性"。** 除 alpha、PBO、slope 外,检查 fold 间频段
+   符号是否稳定。ridge 与 Optuna 的 w2/w5 反号应沉淀为正式过拟合警报。
+
+### 6.4 当前判定
+
+MRA 线不删除,但降级为"低频多尺度风险/趋势确认"储备方向。它现在不适合做
+`mra_v1` 新策略;更适合在 W3b 的日/周线 TSM 或 breakout 方向里,作为少量固定
+尺度特征或 risk overlay 被重新测试。
+
+## 7. 跟进清单
 
 | # | 事项 | 状态 | 备注 |
 |---|---|---|---|
@@ -268,12 +352,12 @@ MAV 周期 bank 化(波动率通道同手法)留 v2。
 | 2 | A/B 原型设计 | ✅ 已冻结 | `research/mra_ab/README.md`;[INVENTED] 参数待用户校准:span 组/判决阈值/预算/λ |
 | 3 | `mra_ab.py` 实现 + ridge 基线 | ✅ ridge 完 2026-06-12 | 强证伪**未触发**:实费率 10/10 负 alpha,但零摩擦 7/10 正 → 失败模式=换手摩擦非信号为空;谱形跨折稳定(12-24h 动量×24-48h 反转,非 priceDeviation 方向)= H1 正面间接证据。详 mra_ab README §10 |
 | 4 | `--stage optuna` 实现 + 跑 5 折,按判决表裁决 | ✅ 2026-06-12 | §10.3 修正全吸收(实现注记 README §11)。**终局判决 = row 4(介于其间):不立项、不弃案,等 mainnet 实盘偏差数据复议;证据偏 H0**——B−A median +1.23% 名义达标但是伪影(逐折 B>A 仅 1/5),DSR 条款 0/5 把它拦下(预注册起效);B 的 IS objective 2-3× A 但 OOS 更差=容量被 IS 过拟合吸收;谱形 w0/w1 复现 ridge 锚但 w2/w5 反号=§10.2 过拟合警报触发;实费率三臂 OOS alpha 中位全负。详 README §12 |
-| 5 | (若立项)Go 侧 `mra_v1` 策略 | ⏸ 复议 gated | row 4 判决:复议触发条件 = mainnet 实盘偏差数据可用;复议时先上 CPCV/PBO(#8) |
+| 5 | (若立项)Go 侧 `mra_v1` 策略 | ⏸ 复议 gated | row 4 判决:复议触发条件 = mainnet 实盘偏差数据可用;复议时先上 CPCV/PBO(#8)。2026-06-13 复盘口径:不从 1h MRA 复活,若复议则从 12h/1d 以上低频多尺度 overlay 起步 |
 | 6 | (phase 2)GA landscape 平滑性单测 | ⏸ 复议 gated | toy GA vs TPE 同预算,验证 §3.2 论断;非立项前置 |
 | 7 | (v2)MAV/波动率通道 bank 化 | ⬜ 远期 | 同手法;本轮刻意不动以隔离变量 |
 | 8 | CPCV/PBO 加固 | ✅ 2026-06-12(MRA 部分) | 通用模块 `research/cpcv_pbo/cscv.py`(Bailey-Prado CSCV,自检:噪声→0.58/真优势→0.00)+ `--stage pbo` 跑完 15 个选择事件:**三臂 median PBO 39-47% ≈ 噪声基线,degradation slope 全负(IS 越好 OOS 越差)**——第三个独立角度印证 row 4/H0,连 A 臂(现状形态)的小时级选拔也接近抛硬币。详 mra_ab README §13。历史 challenger Promote 审计(item 4 下半场)待路线裁决:`research/cpcv_pbo/README.md` |
 
-## 7. 参考文献
+## 8. 参考文献
 
 - [Quilty & Adamowski 2018, J. Hydrology 563:336-353](https://uwaterloo.ca/scholar/jquilty/publications/addressing-incorrect-usage-wavelet-based-hydrological-and-water-resources)
   — 小波预测"三宗罪"(边界未来数据/分解参数泄漏/切分不当)的系统归纳
@@ -284,6 +368,14 @@ MAV 周期 bank 化(波动率通道同手法)留 v2。
 - [Multiresolution forecasting for futures trading(IEEE, 经典文)](https://pubmed.ncbi.nlm.nih.gov/18249912/)
 - [Wavelet Transforms in Financial TS: A Review](https://cmpublisher.com/wavelet-transforms-in-financial-time-series-analysis-a-review-on-stock-price-prediction/)
 - [Wavelet-enhanced multimodel framework(ScienceDirect 2025)](https://www.sciencedirect.com/science/article/pii/S2214845025002108)
+- [Sasal et al. 2022, W-Transformers: A Wavelet-based Transformer Framework](https://arxiv.org/abs/2209.03945)
+- [Du et al. 2020, Image Processing Tools for Financial Time Series Classification](https://arxiv.org/abs/2008.06042)
+- [Guo 2025, Wavelet Transform Convolution + Channel Attention + LSTM](https://arxiv.org/abs/2507.01973)
+- [Leung & Zhao 2021, Financial Time Series Analysis and Forecasting with HHT](https://arxiv.org/abs/2105.10871)
+- [PyWavelets: Signal extension modes](https://pywavelets.readthedocs.io/en/latest/ref/signal-extension-modes.html)
+- [SciPy: `filtfilt`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.filtfilt.html)
+- [SciPy: `savgol_filter`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.savgol_filter.html)
+- [Ferreira et al. 2019, Detailed study of a moving average trading rule](https://arxiv.org/abs/1907.00212)
 - 仓内关联:`LEARN-ga-rl-bayesian-preliminary-research.md`(§12.4 执行排序)、
   `docs/decision-ga-reproducibility-constraint.md`(ε=1e-4 复现性闸门)、
   `research/mra_ab/README.md`(A/B 设计权威源)

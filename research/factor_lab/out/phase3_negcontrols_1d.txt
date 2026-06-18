@@ -1,0 +1,272 @@
+# bars=3179  gaps=0  vfilter=True  n_perm=1000  round_trip=30.0bps  file=/tmp/btc_1d.csv
+
+=== negative controls :: pos_t[L=20] h=1 |v>0 ===
+  [PASS] label_shuffle      base=+0.0704 ctrl=-0.0006  p=0.0030  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.0704 ctrl=-0.0006  p=0.0290  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [PASS] random_factor      base=+0.0704 ctrl=-0.0010  p=0.0090  :: 实测 IC 在 AR(1, φ=+0.77) 随机因子 null 之外
+  [PASS] one_bar_delay      base=+0.0704 ctrl=+0.0511  :: 延迟后保住 73% IC（≥50%）
+  [PASS] reversed_time      base=+0.0704 ctrl=+0.0273  :: 反向 |IC| 仅正向的 39%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0648 ctrl=+0.0704  :: 排除当前 bar 仍保住 109% IC（≥50%）
+  [PASS] doubled_fees       base=+98.2232 ctrl=+38.2232  :: |分位价差| 98.2bps − 翻倍成本 60bps = 净 +38.2bps
+  VERDICT: FLAGGED (6/7 pass)
+
+=== negative controls :: pos_t[L=20] h=5 |v>0 ===
+  [PASS] label_shuffle      base=+0.0870 ctrl=-0.0007  p=0.0020  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.0870 ctrl=+0.0028  p=0.0909  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0870 ctrl=-0.0012  p=0.0450  :: 匹配 AR(1, φ=+0.77) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0870 ctrl=+0.0648  :: 延迟后保住 74% IC（≥50%）
+  [PASS] reversed_time      base=+0.0870 ctrl=+0.0129  :: 反向 |IC| 仅正向的 15%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0835 ctrl=+0.0870  :: 排除当前 bar 仍保住 104% IC（≥50%）
+  [PASS] doubled_fees       base=+246.4529 ctrl=+186.4529  :: |分位价差| 246.5bps − 翻倍成本 60bps = 净 +186.5bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: pos_t[L=20] h=20 |v>0 ===
+  [PASS] label_shuffle      base=+0.1303 ctrl=+0.0005  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.1303 ctrl=-0.0019  p=0.1079  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.1303 ctrl=-0.0019  p=0.0240  :: 匹配 AR(1, φ=+0.77) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.1303 ctrl=+0.1204  :: 延迟后保住 92% IC（≥50%）
+  [PASS] reversed_time      base=+0.1303 ctrl=+0.0773  :: 反向 |IC| 仅正向的 59%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.1231 ctrl=+0.1303  :: 排除当前 bar 仍保住 106% IC（≥50%）
+  [PASS] doubled_fees       base=+678.8672 ctrl=+618.8672  :: |分位价差| 678.9bps − 翻倍成本 60bps = 净 +618.9bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_high[L=20,atr=14] h=1 |v>0 ===
+  [PASS] label_shuffle      base=-0.0687 ctrl=+0.0006  p=0.0060  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=-0.0687 ctrl=-0.0003  p=0.0300  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0687 ctrl=-0.0010  p=0.0120  :: 匹配 AR(1, φ=+0.81) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0687 ctrl=-0.0500  :: 延迟后保住 73% IC（≥50%）
+  [PASS] reversed_time      base=-0.0687 ctrl=-0.0281  :: 反向 |IC| 仅正向的 41%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=-0.0655 ctrl=-0.0687  :: 排除当前 bar 仍保住 105% IC（≥50%）
+  [PASS] doubled_fees       base=-93.3785 ctrl=+33.3785  :: |分位价差| 93.4bps − 翻倍成本 60bps = 净 +33.4bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_high[L=20,atr=14] h=5 |v>0 ===
+  [PASS] label_shuffle      base=-0.0851 ctrl=+0.0007  p=0.0020  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=-0.0851 ctrl=+0.0022  p=0.0879  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0851 ctrl=-0.0012  p=0.0509  :: 匹配 AR(1, φ=+0.81) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0851 ctrl=-0.0631  :: 延迟后保住 74% IC（≥50%）
+  [PASS] reversed_time      base=-0.0851 ctrl=-0.0119  :: 反向 |IC| 仅正向的 14%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=-0.0803 ctrl=-0.0851  :: 排除当前 bar 仍保住 106% IC（≥50%）
+  [PASS] doubled_fees       base=-263.4861 ctrl=+203.4861  :: |分位价差| 263.5bps − 翻倍成本 60bps = 净 +203.5bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_high[L=20,atr=14] h=20 |v>0 ===
+  [PASS] label_shuffle      base=-0.1256 ctrl=-0.0007  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=-0.1256 ctrl=-0.0021  p=0.1279  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.1256 ctrl=-0.0020  p=0.0400  :: 匹配 AR(1, φ=+0.81) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.1256 ctrl=-0.1179  :: 延迟后保住 94% IC（≥50%）
+  [PASS] reversed_time      base=-0.1256 ctrl=-0.0642  :: 反向 |IC| 仅正向的 51%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=-0.1140 ctrl=-0.1256  :: 排除当前 bar 仍保住 110% IC（≥50%）
+  [PASS] doubled_fees       base=-750.7413 ctrl=+690.7413  :: |分位价差| 750.7bps − 翻倍成本 60bps = 净 +690.7bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_low[L=20,atr=14] h=1 |v>0 ===
+  [PASS] label_shuffle      base=+0.0652 ctrl=-0.0007  p=0.0070  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.0652 ctrl=-0.0004  p=0.0460  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0652 ctrl=-0.0010  p=0.0200  :: 匹配 AR(1, φ=+0.89) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0652 ctrl=+0.0549  :: 延迟后保住 84% IC（≥50%）
+  [PASS] reversed_time      base=+0.0652 ctrl=+0.0000  :: 反向 |IC| 仅正向的 0%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0669 ctrl=+0.0652  :: 排除当前 bar 仍保住 97% IC（≥50%）
+  [PASS] doubled_fees       base=+103.9204 ctrl=+43.9204  :: |分位价差| 103.9bps − 翻倍成本 60bps = 净 +43.9bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_low[L=20,atr=14] h=5 |v>0 ===
+  [PASS] label_shuffle      base=+0.0847 ctrl=-0.0003  p=0.0030  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.0847 ctrl=+0.0023  p=0.1199  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0847 ctrl=-0.0008  p=0.0709  :: 匹配 AR(1, φ=+0.89) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0847 ctrl=+0.0616  :: 延迟后保住 73% IC（≥50%）
+  [PASS] reversed_time      base=+0.0847 ctrl=-0.0116  :: 反向 |IC| 仅正向的 14%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0924 ctrl=+0.0847  :: 排除当前 bar 仍保住 92% IC（≥50%）
+  [PASS] doubled_fees       base=+262.3234 ctrl=+202.3234  :: |分位价差| 262.3bps − 翻倍成本 60bps = 净 +202.3bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_low[L=20,atr=14] h=20 |v>0 ===
+  [PASS] label_shuffle      base=+0.1421 ctrl=+0.0002  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.1421 ctrl=-0.0019  p=0.1199  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.1421 ctrl=-0.0024  p=0.0390  :: 匹配 AR(1, φ=+0.89) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.1421 ctrl=+0.1306  :: 延迟后保住 92% IC（≥50%）
+  [PASS] reversed_time      base=+0.1421 ctrl=+0.0748  :: 反向 |IC| 仅正向的 53%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.1445 ctrl=+0.1421  :: 排除当前 bar 仍保住 98% IC（≥50%）
+  [PASS] doubled_fees       base=+723.8397 ctrl=+663.8397  :: |分位价差| 723.8bps − 翻倍成本 60bps = 净 +663.8bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: pos_t[L=50] h=1 |v>0 ===
+  [FAIL] label_shuffle      base=+0.0570 ctrl=+0.0009  p=0.0270  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=+0.0570 ctrl=-0.0007  p=0.1349  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0570 ctrl=-0.0022  p=0.0350  :: 匹配 AR(1, φ=+0.91) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0570 ctrl=+0.0509  :: 延迟后保住 89% IC（≥50%）
+  [PASS] reversed_time      base=+0.0570 ctrl=+0.0420  :: 反向 |IC| 仅正向的 74%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0580 ctrl=+0.0570  :: 排除当前 bar 仍保住 98% IC（≥50%）
+  [PASS] doubled_fees       base=+94.7326 ctrl=+34.7326  :: |分位价差| 94.7bps − 翻倍成本 60bps = 净 +34.7bps
+  VERDICT: FLAGGED (4/7 pass)
+
+=== negative controls :: pos_t[L=50] h=5 |v>0 ===
+  [PASS] label_shuffle      base=+0.0830 ctrl=+0.0005  p=0.0030  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.0830 ctrl=-0.0034  p=0.1738  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0830 ctrl=-0.0009  p=0.0629  :: 匹配 AR(1, φ=+0.91) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0830 ctrl=+0.0648  :: 延迟后保住 78% IC（≥50%）
+  [PASS] reversed_time      base=+0.0830 ctrl=+0.0483  :: 反向 |IC| 仅正向的 58%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0824 ctrl=+0.0830  :: 排除当前 bar 仍保住 101% IC（≥50%）
+  [PASS] doubled_fees       base=+261.8712 ctrl=+201.8712  :: |分位价差| 261.9bps − 翻倍成本 60bps = 净 +201.9bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: pos_t[L=50] h=20 |v>0 ===
+  [PASS] label_shuffle      base=+0.1272 ctrl=+0.0009  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.1272 ctrl=-0.0013  p=0.1898  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.1272 ctrl=-0.0051  p=0.0899  :: 匹配 AR(1, φ=+0.91) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.1272 ctrl=+0.1192  :: 延迟后保住 94% IC（≥50%）
+  [PASS] reversed_time      base=+0.1272 ctrl=+0.0592  :: 反向 |IC| 仅正向的 47%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.1239 ctrl=+0.1272  :: 排除当前 bar 仍保住 103% IC（≥50%）
+  [PASS] doubled_fees       base=+699.5244 ctrl=+639.5244  :: |分位价差| 699.5bps − 翻倍成本 60bps = 净 +639.5bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_high[L=50,atr=14] h=1 |v>0 ===
+  [FAIL] label_shuffle      base=-0.0567 ctrl=-0.0010  p=0.0250  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=-0.0567 ctrl=-0.0009  p=0.1269  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0567 ctrl=-0.0023  p=0.0400  :: 匹配 AR(1, φ=+0.92) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0567 ctrl=-0.0326  :: 延迟后保住 57% IC（≥50%）
+  [PASS] reversed_time      base=-0.0567 ctrl=-0.0398  :: 反向 |IC| 仅正向的 70%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=-0.0587 ctrl=-0.0567  :: 排除当前 bar 仍保住 96% IC（≥50%）
+  [PASS] doubled_fees       base=-99.8752 ctrl=+39.8752  :: |分位价差| 99.9bps − 翻倍成本 60bps = 净 +39.9bps
+  VERDICT: FLAGGED (4/7 pass)
+
+=== negative controls :: d_high[L=50,atr=14] h=5 |v>0 ===
+  [PASS] label_shuffle      base=-0.0672 ctrl=-0.0006  p=0.0060  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=-0.0672 ctrl=-0.0035  p=0.2817  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0672 ctrl=-0.0010  p=0.1508  :: 匹配 AR(1, φ=+0.92) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0672 ctrl=-0.0456  :: 延迟后保住 68% IC（≥50%）
+  [PASS] reversed_time      base=-0.0672 ctrl=-0.0553  :: 反向 |IC| 仅正向的 82%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=-0.0670 ctrl=-0.0672  :: 排除当前 bar 仍保住 100% IC（≥50%）
+  [PASS] doubled_fees       base=-206.3271 ctrl=+146.3271  :: |分位价差| 206.3bps − 翻倍成本 60bps = 净 +146.3bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_high[L=50,atr=14] h=20 |v>0 ===
+  [PASS] label_shuffle      base=-0.1067 ctrl=-0.0011  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=-0.1067 ctrl=-0.0011  p=0.2767  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.1067 ctrl=-0.0054  p=0.1618  :: 匹配 AR(1, φ=+0.92) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.1067 ctrl=-0.0977  :: 延迟后保住 92% IC（≥50%）
+  [PASS] reversed_time      base=-0.1067 ctrl=-0.0701  :: 反向 |IC| 仅正向的 66%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=-0.1032 ctrl=-0.1067  :: 排除当前 bar 仍保住 103% IC（≥50%）
+  [PASS] doubled_fees       base=-520.6922 ctrl=+460.6922  :: |分位价差| 520.7bps − 翻倍成本 60bps = 净 +460.7bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_low[L=50,atr=14] h=1 |v>0 ===
+  [FAIL] label_shuffle      base=+0.0620 ctrl=+0.0006  p=0.0170  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=+0.0620 ctrl=-0.0010  p=0.1129  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0620 ctrl=-0.0023  p=0.0340  :: 匹配 AR(1, φ=+0.95) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0620 ctrl=+0.0663  :: 延迟后保住 107% IC（≥50%）
+  [PASS] reversed_time      base=+0.0620 ctrl=+0.0227  :: 反向 |IC| 仅正向的 37%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0607 ctrl=+0.0620  :: 排除当前 bar 仍保住 102% IC（≥50%）
+  [PASS] doubled_fees       base=+84.8347 ctrl=+24.8347  :: |分位价差| 84.8bps − 翻倍成本 60bps = 净 +24.8bps
+  VERDICT: FLAGGED (4/7 pass)
+
+=== negative controls :: d_low[L=50,atr=14] h=5 |v>0 ===
+  [PASS] label_shuffle      base=+0.0952 ctrl=+0.0005  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.0952 ctrl=-0.0037  p=0.1249  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0952 ctrl=-0.0013  p=0.0460  :: 匹配 AR(1, φ=+0.95) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0952 ctrl=+0.0775  :: 延迟后保住 81% IC（≥50%）
+  [PASS] reversed_time      base=+0.0952 ctrl=+0.0084  :: 反向 |IC| 仅正向的 9%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0949 ctrl=+0.0952  :: 排除当前 bar 仍保住 100% IC（≥50%）
+  [PASS] doubled_fees       base=+252.9113 ctrl=+192.9113  :: |分位价差| 252.9bps − 翻倍成本 60bps = 净 +192.9bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_low[L=50,atr=14] h=20 |v>0 ===
+  [PASS] label_shuffle      base=+0.1399 ctrl=+0.0008  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.1399 ctrl=-0.0010  p=0.1638  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.1399 ctrl=-0.0059  p=0.0929  :: 匹配 AR(1, φ=+0.95) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.1399 ctrl=+0.1314  :: 延迟后保住 94% IC（≥50%）
+  [PASS] reversed_time      base=+0.1399 ctrl=+0.0171  :: 反向 |IC| 仅正向的 12%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.1407 ctrl=+0.1399  :: 排除当前 bar 仍保住 99% IC（≥50%）
+  [PASS] doubled_fees       base=+799.8166 ctrl=+739.8166  :: |分位价差| 799.8bps − 翻倍成本 60bps = 净 +739.8bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: pos_t[L=100] h=1 |v>0 ===
+  [FAIL] label_shuffle      base=+0.0429 ctrl=-0.0004  p=0.0889  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=+0.0429 ctrl=+0.0002  p=0.2258  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0429 ctrl=-0.0004  p=0.1259  :: 匹配 AR(1, φ=+0.96) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0429 ctrl=+0.0456  :: 延迟后保住 106% IC（≥50%）
+  [FAIL] reversed_time      base=+0.0429 ctrl=+0.0467  :: 反向 |IC| 达正向的 109% → 倒放也成立=伪影
+  [PASS] exclude_current    base=+0.0443 ctrl=+0.0429  :: 排除当前 bar 仍保住 97% IC（≥50%）
+  [FAIL] doubled_fees       base=+55.3362 ctrl=-4.6638  :: |分位价差| 55.3bps − 翻倍成本 60bps = 净 -4.7bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (2/7 pass)
+
+=== negative controls :: pos_t[L=100] h=5 |v>0 ===
+  [PASS] label_shuffle      base=+0.0795 ctrl=-0.0002  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.0795 ctrl=+0.0009  p=0.2158  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0795 ctrl=-0.0023  p=0.0889  :: 匹配 AR(1, φ=+0.96) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0795 ctrl=+0.0647  :: 延迟后保住 81% IC（≥50%）
+  [PASS] reversed_time      base=+0.0795 ctrl=+0.0348  :: 反向 |IC| 仅正向的 44%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0808 ctrl=+0.0795  :: 排除当前 bar 仍保住 98% IC（≥50%）
+  [PASS] doubled_fees       base=+219.5108 ctrl=+159.5108  :: |分位价差| 219.5bps − 翻倍成本 60bps = 净 +159.5bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: pos_t[L=100] h=20 |v>0 ===
+  [PASS] label_shuffle      base=+0.1089 ctrl=+0.0010  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.1089 ctrl=+0.0031  p=0.3497  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.1089 ctrl=-0.0016  p=0.1868  :: 匹配 AR(1, φ=+0.96) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.1089 ctrl=+0.1022  :: 延迟后保住 94% IC（≥50%）
+  [PASS] reversed_time      base=+0.1089 ctrl=+0.0521  :: 反向 |IC| 仅正向的 48%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.1086 ctrl=+0.1089  :: 排除当前 bar 仍保住 100% IC（≥50%）
+  [PASS] doubled_fees       base=+634.9734 ctrl=+574.9734  :: |分位价差| 635.0bps − 翻倍成本 60bps = 净 +575.0bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_high[L=100,atr=14] h=1 |v>0 ===
+  [FAIL] label_shuffle      base=-0.0254 ctrl=+0.0002  p=0.3187  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=-0.0254 ctrl=+0.0004  p=0.4605  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0254 ctrl=-0.0004  p=0.3876  :: 匹配 AR(1, φ=+0.97) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0254 ctrl=-0.0334  :: 延迟后保住 132% IC（≥50%）
+  [FAIL] reversed_time      base=-0.0254 ctrl=-0.0587  :: 反向 |IC| 达正向的 231% → 倒放也成立=伪影
+  [PASS] exclude_current    base=-0.0260 ctrl=-0.0254  :: 排除当前 bar 仍保住 98% IC（≥50%）
+  [PASS] doubled_fees       base=-62.7575 ctrl=+2.7575  :: |分位价差| 62.8bps − 翻倍成本 60bps = 净 +2.8bps
+  VERDICT: FLAGGED (3/7 pass)
+
+=== negative controls :: d_high[L=100,atr=14] h=5 |v>0 ===
+  [FAIL] label_shuffle      base=-0.0579 ctrl=+0.0007  p=0.0230  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=-0.0579 ctrl=+0.0005  p=0.3546  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0579 ctrl=-0.0024  p=0.2458  :: 匹配 AR(1, φ=+0.97) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0579 ctrl=-0.0492  :: 延迟后保住 85% IC（≥50%）
+  [PASS] reversed_time      base=-0.0579 ctrl=-0.0471  :: 反向 |IC| 仅正向的 81%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=-0.0581 ctrl=-0.0579  :: 排除当前 bar 仍保住 100% IC（≥50%）
+  [PASS] doubled_fees       base=-238.3044 ctrl=+178.3044  :: |分位价差| 238.3bps − 翻倍成本 60bps = 净 +178.3bps
+  VERDICT: FLAGGED (4/7 pass)
+
+=== negative controls :: d_high[L=100,atr=14] h=20 |v>0 ===
+  [PASS] label_shuffle      base=-0.0883 ctrl=-0.0008  p=0.0020  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=-0.0883 ctrl=+0.0030  p=0.4585  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0883 ctrl=-0.0015  p=0.2877  :: 匹配 AR(1, φ=+0.97) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0883 ctrl=-0.0834  :: 延迟后保住 94% IC（≥50%）
+  [PASS] reversed_time      base=-0.0883 ctrl=-0.0569  :: 反向 |IC| 仅正向的 64%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=-0.0878 ctrl=-0.0883  :: 排除当前 bar 仍保住 101% IC（≥50%）
+  [PASS] doubled_fees       base=-792.4806 ctrl=+732.4806  :: |分位价差| 792.5bps − 翻倍成本 60bps = 净 +732.5bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_low[L=100,atr=14] h=1 |v>0 ===
+  [FAIL] label_shuffle      base=+0.0606 ctrl=-0.0005  p=0.0170  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=+0.0606 ctrl=-0.0002  p=0.0659  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0606 ctrl=-0.0003  p=0.0290  :: 匹配 AR(1, φ=+0.97) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0606 ctrl=+0.0579  :: 延迟后保住 95% IC（≥50%）
+  [PASS] reversed_time      base=+0.0606 ctrl=+0.0185  :: 反向 |IC| 仅正向的 30%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.0609 ctrl=+0.0606  :: 排除当前 bar 仍保住 100% IC（≥50%）
+  [PASS] doubled_fees       base=+79.8447 ctrl=+19.8447  :: |分位价差| 79.8bps − 翻倍成本 60bps = 净 +19.8bps
+  VERDICT: FLAGGED (4/7 pass)
+
+=== negative controls :: d_low[L=100,atr=14] h=5 |v>0 ===
+  [PASS] label_shuffle      base=+0.1048 ctrl=+0.0005  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.1048 ctrl=+0.0006  p=0.0789  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.1048 ctrl=-0.0027  p=0.0240  :: 匹配 AR(1, φ=+0.97) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.1048 ctrl=+0.0845  :: 延迟后保住 81% IC（≥50%）
+  [PASS] reversed_time      base=+0.1048 ctrl=+0.0030  :: 反向 |IC| 仅正向的 3%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.1069 ctrl=+0.1048  :: 排除当前 bar 仍保住 98% IC（≥50%）
+  [PASS] doubled_fees       base=+250.7575 ctrl=+190.7575  :: |分位价差| 250.8bps − 翻倍成本 60bps = 净 +190.8bps
+  VERDICT: FLAGGED (5/7 pass)
+
+=== negative controls :: d_low[L=100,atr=14] h=20 |v>0 ===
+  [PASS] label_shuffle      base=+0.1260 ctrl=+0.0007  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=+0.1260 ctrl=+0.0029  p=0.2637  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.1260 ctrl=-0.0013  p=0.1508  :: 匹配 AR(1, φ=+0.97) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.1260 ctrl=+0.1160  :: 延迟后保住 92% IC（≥50%）
+  [PASS] reversed_time      base=+0.1260 ctrl=+0.0392  :: 反向 |IC| 仅正向的 31%（<100%）→ 有时间之矢
+  [PASS] exclude_current    base=+0.1290 ctrl=+0.1260  :: 排除当前 bar 仍保住 98% IC（≥50%）
+  [PASS] doubled_fees       base=+629.1617 ctrl=+569.1617  :: |分位价差| 629.2bps − 翻倍成本 60bps = 净 +569.2bps
+  VERDICT: FLAGGED (5/7 pass)
+

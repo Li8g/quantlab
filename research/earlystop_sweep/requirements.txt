@@ -1,0 +1,5 @@
+# earlystop_sweep.py — reuse research/optuna_toy/.venv (already satisfies these).
+# Imports plumbing from ../optuna_ga_meta/optuna_ga_meta.py (same deps).
+optuna==4.8.0
+psycopg[binary]
+PyYAML

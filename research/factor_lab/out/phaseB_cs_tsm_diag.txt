@@ -1,0 +1,19 @@
+# assets=15
+tsm_ret[L=20]          h=1  n=2947 avgA=13.7 meanIC=-0.0052 IR=-0.014 NWt=-0.81 hit=49% LS=+16.4bps
+tsm_ret[L=20]          h=5  n=2943 avgA=13.7 meanIC=+0.0126 IR=+0.035 NWt=+1.00 hit=52% LS=+66.0bps
+tsm_ret[L=20]          h=20 n=2928 avgA=13.7 meanIC=+0.0240 IR=+0.069 NWt=+1.22 hit=54% LS=+194.5bps
+tsm_vol[L=20,vw=100]   h=1  n=2868 avgA=13.6 meanIC=-0.0062 IR=-0.018 NWt=-0.96 hit=48% LS=+16.3bps
+tsm_vol[L=20,vw=100]   h=5  n=2864 avgA=13.6 meanIC=+0.0105 IR=+0.030 NWt=+0.85 hit=52% LS=+66.5bps
+tsm_vol[L=20,vw=100]   h=20 n=2849 avgA=13.6 meanIC=+0.0291 IR=+0.086 NWt=+1.49 hit=53% LS=+183.6bps
+tsm_ret[L=50]          h=1  n=2917 avgA=13.7 meanIC=+0.0001 IR=+0.000 NWt=+0.02 hit=50% LS=+15.9bps
+tsm_ret[L=50]          h=5  n=2913 avgA=13.7 meanIC=+0.0106 IR=+0.028 NWt=+0.81 hit=51% LS=+56.3bps
+tsm_ret[L=50]          h=20 n=2898 avgA=13.6 meanIC=+0.0222 IR=+0.064 NWt=+1.05 hit=52% LS=+177.4bps
+tsm_vol[L=50,vw=100]   h=1  n=2868 avgA=13.6 meanIC=+0.0002 IR=+0.001 NWt=+0.03 hit=49% LS=+17.6bps
+tsm_vol[L=50,vw=100]   h=5  n=2864 avgA=13.6 meanIC=+0.0145 IR=+0.041 NWt=+1.15 hit=52% LS=+66.4bps
+tsm_vol[L=50,vw=100]   h=20 n=2849 avgA=13.6 meanIC=+0.0247 IR=+0.073 NWt=+1.17 hit=53% LS=+184.6bps
+tsm_ret[L=100]         h=1  n=2867 avgA=13.6 meanIC=+0.0028 IR=+0.008 NWt=+0.42 hit=50% LS=+11.7bps
+tsm_ret[L=100]         h=5  n=2863 avgA=13.6 meanIC=+0.0135 IR=+0.036 NWt=+1.02 hit=52% LS=+49.7bps
+tsm_ret[L=100]         h=20 n=2848 avgA=13.6 meanIC=+0.0269 IR=+0.073 NWt=+1.16 hit=54% LS=+157.2bps
+tsm_vol[L=100,vw=100]  h=1  n=2867 avgA=13.6 meanIC=+0.0057 IR=+0.017 NWt=+0.88 hit=51% LS=+12.8bps
+tsm_vol[L=100,vw=100]  h=5  n=2863 avgA=13.6 meanIC=+0.0133 IR=+0.037 NWt=+1.03 hit=52% LS=+31.9bps
+tsm_vol[L=100,vw=100]  h=20 n=2848 avgA=13.6 meanIC=+0.0304 IR=+0.088 NWt=+1.40 hit=54% LS=+101.3bps

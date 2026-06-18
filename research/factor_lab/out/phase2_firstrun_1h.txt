@@ -1,0 +1,236 @@
+# bars=76165  gaps=29  pair-file=/tmp/btc_1h.csv
+
+=== pos_t[L=24]  (h=1, NW lag=17) ===
+  n_valid=75415  n_eff=8301.3  (独立度 0.11)
+  IC(pearson)=+0.0030  Rank-IC=-0.0435
+  blocked Rank-IC: mean=-0.0464 std=0.0145 IR=-3.212 (k=12)
+  beta=+5.558e-05  Newey-West t=+0.69
+  quintiles[+0.0001 -0.0001 -0.0000 +0.0002 -0.0000]  spread=-0.0001  monotonicity=+0.200
+=== pos_t[L=24] |v>0  (h=1, NW lag=15) ===
+  n_valid=38352  n_eff=6511.9  (独立度 0.17)
+  IC(pearson)=+0.0157  Rank-IC=-0.0297
+  blocked Rank-IC: mean=-0.0319 std=0.0194 IR=-1.638 (k=12)
+  beta=+0.0002978  Newey-West t=+2.40
+  quintiles[-0.0002 -0.0001 -0.0001 +0.0000 -0.0000]  spread=+0.0002  monotonicity=+0.800
+
+=== pos_t[L=24]  (h=24, NW lag=23) ===
+  n_valid=74753  n_eff=7244.3  (独立度 0.10)
+  IC(pearson)=+0.0133  Rank-IC=-0.0228
+  blocked Rank-IC: mean=-0.0336 std=0.0354 IR=-0.951 (k=12)
+  beta=+0.001145  Newey-West t=+1.19
+  quintiles[+0.0003 +0.0009 +0.0003 +0.0013 +0.0014]  spread=+0.0011  monotonicity=+0.700
+=== pos_t[L=24] |v>0  (h=24, NW lag=23) ===
+  n_valid=38006  n_eff=6019.3  (独立度 0.16)
+  IC(pearson)=+0.0196  Rank-IC=-0.0187
+  blocked Rank-IC: mean=-0.0301 std=0.0436 IR=-0.689 (k=12)
+  beta=+0.001756  Newey-West t=+1.60
+  quintiles[+0.0007 +0.0002 +0.0006 +0.0010 +0.0021]  spread=+0.0014  monotonicity=+0.700
+
+=== d_high[L=24,atr=14]  (h=1, NW lag=17) ===
+  n_valid=75415  n_eff=6876.0  (独立度 0.09)
+  IC(pearson)=+0.0011  Rank-IC=+0.0416
+  blocked Rank-IC: mean=+0.0450 std=0.0146 IR=+3.074 (k=12)
+  beta=+4.94e-06  Newey-West t=+0.30
+  quintiles[-0.0000 +0.0001 -0.0000 -0.0000 +0.0000]  spread=+0.0000  monotonicity=-0.100
+=== d_high[L=24,atr=14] |v>0  (h=1, NW lag=15) ===
+  n_valid=38352  n_eff=5575.8  (独立度 0.15)
+  IC(pearson)=-0.0148  Rank-IC=+0.0236
+  blocked Rank-IC: mean=+0.0247 std=0.0205 IR=+1.206 (k=12)
+  beta=-6.386e-05  Newey-West t=-2.81
+  quintiles[-0.0000 +0.0000 -0.0001 -0.0002 -0.0002]  spread=-0.0002  monotonicity=-0.900
+
+=== d_high[L=24,atr=14]  (h=24, NW lag=23) ===
+  n_valid=74753  n_eff=5928.2  (独立度 0.08)
+  IC(pearson)=-0.0132  Rank-IC=+0.0178
+  blocked Rank-IC: mean=+0.0298 std=0.0401 IR=+0.742 (k=12)
+  beta=-0.0002716  Newey-West t=-1.18
+  quintiles[+0.0016 +0.0013 +0.0004 +0.0005 +0.0004]  spread=-0.0012  monotonicity=-0.900
+=== d_high[L=24,atr=14] |v>0  (h=24, NW lag=23) ===
+  n_valid=38006  n_eff=5111.6  (独立度 0.13)
+  IC(pearson)=-0.0229  Rank-IC=+0.0116
+  blocked Rank-IC: mean=+0.0234 std=0.0456 IR=+0.514 (k=12)
+  beta=-0.0004676  Newey-West t=-1.91
+  quintiles[+0.0021 +0.0015 +0.0005 +0.0007 -0.0001]  spread=-0.0022  monotonicity=-0.900
+
+=== d_low[L=24,atr=14]  (h=1, NW lag=17) ===
+  n_valid=75415  n_eff=6653.6  (独立度 0.09)
+  IC(pearson)=+0.0006  Rank-IC=-0.0349
+  blocked Rank-IC: mean=-0.0381 std=0.0127 IR=-3.005 (k=12)
+  beta=+2.303e-06  Newey-West t=+0.16
+  quintiles[+0.0001 -0.0001 -0.0001 +0.0001 +0.0001]  spread=+0.0000  monotonicity=+0.500
+=== d_low[L=24,atr=14] |v>0  (h=1, NW lag=15) ===
+  n_valid=38352  n_eff=4978.4  (独立度 0.13)
+  IC(pearson)=+0.0014  Rank-IC=-0.0303
+  blocked Rank-IC: mean=-0.0336 std=0.0159 IR=-2.117 (k=12)
+  beta=+5.505e-06  Newey-West t=+0.25
+  quintiles[-0.0002 -0.0002 -0.0001 +0.0000 -0.0001]  spread=+0.0001  monotonicity=+0.800
+
+=== d_low[L=24,atr=14]  (h=24, NW lag=23) ===
+  n_valid=74753  n_eff=5751.6  (独立度 0.08)
+  IC(pearson)=+0.0088  Rank-IC=-0.0232
+  blocked Rank-IC: mean=-0.0321 std=0.0328 IR=-0.979 (k=12)
+  beta=+0.000164  Newey-West t=+0.77
+  quintiles[+0.0005 +0.0009 +0.0007 +0.0008 +0.0012]  spread=+0.0007  monotonicity=+0.700
+=== d_low[L=24,atr=14] |v>0  (h=24, NW lag=23) ===
+  n_valid=38006  n_eff=4528.9  (独立度 0.12)
+  IC(pearson)=+0.0102  Rank-IC=-0.0227
+  blocked Rank-IC: mean=-0.0318 std=0.0418 IR=-0.762 (k=12)
+  beta=+0.0001949  Newey-West t=+0.81
+  quintiles[+0.0006 +0.0006 +0.0010 +0.0007 +0.0017]  spread=+0.0011  monotonicity=+0.800
+
+=== pos_t[L=72]  (h=1, NW lag=17) ===
+  n_valid=74053  n_eff=5170.4  (独立度 0.07)
+  IC(pearson)=+0.0060  Rank-IC=-0.0196
+  blocked Rank-IC: mean=-0.0234 std=0.0134 IR=-1.749 (k=12)
+  beta=+0.0001332  Newey-West t=+1.50
+  quintiles[+0.0001 -0.0002 +0.0000 +0.0001 +0.0001]  spread=+0.0000  monotonicity=+0.700
+=== pos_t[L=72] |v>0  (h=1, NW lag=14) ===
+  n_valid=37671  n_eff=3471.2  (独立度 0.09)
+  IC(pearson)=+0.0168  Rank-IC=-0.0109
+  blocked Rank-IC: mean=-0.0137 std=0.0245 IR=-0.561 (k=12)
+  beta=+0.000368  Newey-West t=+2.94
+  quintiles[-0.0002 -0.0001 -0.0002 -0.0000 +0.0001]  spread=+0.0003  monotonicity=+0.900
+
+=== pos_t[L=72]  (h=24, NW lag=23) ===
+  n_valid=73425  n_eff=4073.5  (独立度 0.06)
+  IC(pearson)=+0.0318  Rank-IC=+0.0004
+  blocked Rank-IC: mean=-0.0110 std=0.0385 IR=-0.286 (k=12)
+  beta=+0.00328  Newey-West t=+2.29
+  quintiles[+0.0000 -0.0004 -0.0005 +0.0018 +0.0028]  spread=+0.0028  monotonicity=+0.600
+=== pos_t[L=72] |v>0  (h=24, NW lag=23) ===
+  n_valid=37339  n_eff=2526.4  (独立度 0.07)
+  IC(pearson)=+0.0389  Rank-IC=+0.0075
+  blocked Rank-IC: mean=-0.0053 std=0.0453 IR=-0.117 (k=12)
+  beta=+0.004038  Newey-West t=+2.60
+  quintiles[+0.0000 -0.0008 -0.0004 +0.0021 +0.0033]  spread=+0.0033  monotonicity=+0.700
+
+=== d_high[L=72,atr=14]  (h=1, NW lag=17) ===
+  n_valid=74053  n_eff=4882.4  (独立度 0.07)
+  IC(pearson)=-0.0029  Rank-IC=+0.0159
+  blocked Rank-IC: mean=+0.0198 std=0.0119 IR=+1.669 (k=12)
+  beta=-6.539e-06  Newey-West t=-0.98
+  quintiles[+0.0001 +0.0000 +0.0000 -0.0001 +0.0001]  spread=-0.0001  monotonicity=-0.400
+=== d_high[L=72,atr=14] |v>0  (h=1, NW lag=14) ===
+  n_valid=37671  n_eff=3278.0  (独立度 0.09)
+  IC(pearson)=-0.0092  Rank-IC=+0.0101
+  blocked Rank-IC: mean=+0.0110 std=0.0247 IR=+0.444 (k=12)
+  beta=-1.963e-05  Newey-West t=-2.17
+  quintiles[+0.0001 -0.0001 -0.0002 -0.0002 -0.0001]  spread=-0.0003  monotonicity=-0.600
+
+=== d_high[L=72,atr=14]  (h=24, NW lag=23) ===
+  n_valid=73425  n_eff=3842.0  (独立度 0.05)
+  IC(pearson)=-0.0233  Rank-IC=-0.0084
+  blocked Rank-IC: mean=+0.0049 std=0.0445 IR=+0.110 (k=12)
+  beta=-0.0002394  Newey-West t=-1.81
+  quintiles[+0.0031 +0.0015 -0.0007 -0.0002 +0.0000]  spread=-0.0031  monotonicity=-0.600
+=== d_high[L=72,atr=14] |v>0  (h=24, NW lag=23) ===
+  n_valid=37339  n_eff=2405.4  (独立度 0.06)
+  IC(pearson)=-0.0327  Rank-IC=-0.0177
+  blocked Rank-IC: mean=-0.0033 std=0.0477 IR=-0.069 (k=12)
+  beta=-0.0003296  Newey-West t=-2.19
+  quintiles[+0.0036 +0.0017 -0.0002 -0.0004 -0.0003]  spread=-0.0040  monotonicity=-0.900
+
+=== d_low[L=72,atr=14]  (h=1, NW lag=17) ===
+  n_valid=74053  n_eff=4866.4  (独立度 0.07)
+  IC(pearson)=+0.0033  Rank-IC=-0.0153
+  blocked Rank-IC: mean=-0.0188 std=0.0133 IR=-1.410 (k=12)
+  beta=+6.853e-06  Newey-West t=+0.96
+  quintiles[-0.0000 -0.0001 +0.0001 +0.0001 +0.0001]  spread=+0.0001  monotonicity=+0.600
+=== d_low[L=72,atr=14] |v>0  (h=1, NW lag=14) ===
+  n_valid=37671  n_eff=3288.7  (独立度 0.09)
+  IC(pearson)=+0.0069  Rank-IC=-0.0090
+  blocked Rank-IC: mean=-0.0125 std=0.0220 IR=-0.567 (k=12)
+  beta=+1.399e-05  Newey-West t=+1.42
+  quintiles[-0.0002 -0.0002 -0.0000 +0.0000 -0.0001]  spread=+0.0002  monotonicity=+0.700
+
+=== d_low[L=72,atr=14]  (h=24, NW lag=23) ===
+  n_valid=73425  n_eff=3825.1  (独立度 0.05)
+  IC(pearson)=+0.0225  Rank-IC=-0.0080
+  blocked Rank-IC: mean=-0.0169 std=0.0330 IR=-0.513 (k=12)
+  beta=+0.0002166  Newey-West t=+1.75
+  quintiles[+0.0003 -0.0006 +0.0002 +0.0018 +0.0021]  spread=+0.0018  monotonicity=+0.700
+=== d_low[L=72,atr=14] |v>0  (h=24, NW lag=23) ===
+  n_valid=37339  n_eff=2398.1  (独立度 0.06)
+  IC(pearson)=+0.0229  Rank-IC=-0.0069
+  blocked Rank-IC: mean=-0.0172 std=0.0368 IR=-0.468 (k=12)
+  beta=+0.0002186  Newey-West t=+1.67
+  quintiles[+0.0001 -0.0006 +0.0009 +0.0020 +0.0020]  spread=+0.0019  monotonicity=+0.800
+
+=== pos_t[L=168]  (h=1, NW lag=17) ===
+  n_valid=71516  n_eff=4363.4  (独立度 0.06)
+  IC(pearson)=+0.0036  Rank-IC=-0.0077
+  blocked Rank-IC: mean=-0.0133 std=0.0157 IR=-0.845 (k=12)
+  beta=+8.679e-05  Newey-West t=+0.90
+  quintiles[+0.0000 +0.0000 -0.0000 +0.0000 +0.0001]  spread=+0.0001  monotonicity=+0.500
+=== pos_t[L=168] |v>0  (h=1, NW lag=14) ===
+  n_valid=36386  n_eff=2785.1  (独立度 0.08)
+  IC(pearson)=+0.0084  Rank-IC=-0.0043
+  blocked Rank-IC: mean=-0.0080 std=0.0266 IR=-0.302 (k=12)
+  beta=+0.0001964  Newey-West t=+1.53
+  quintiles[-0.0001 -0.0002 -0.0002 -0.0001 +0.0001]  spread=+0.0002  monotonicity=+0.600
+
+=== pos_t[L=168]  (h=24, NW lag=23) ===
+  n_valid=70941  n_eff=3332.4  (独立度 0.05)
+  IC(pearson)=+0.0271  Rank-IC=-0.0044
+  blocked Rank-IC: mean=-0.0174 std=0.0468 IR=-0.372 (k=12)
+  beta=+0.002996  Newey-West t=+1.76
+  quintiles[+0.0004 -0.0001 -0.0002 +0.0002 +0.0038]  spread=+0.0034  monotonicity=+0.300
+=== pos_t[L=168] |v>0  (h=24, NW lag=23) ===
+  n_valid=36082  n_eff=1856.7  (独立度 0.05)
+  IC(pearson)=+0.0330  Rank-IC=+0.0032
+  blocked Rank-IC: mean=-0.0110 std=0.0511 IR=-0.215 (k=12)
+  beta=+0.003618  Newey-West t=+1.99
+  quintiles[-0.0001 +0.0005 -0.0006 +0.0003 +0.0043]  spread=+0.0044  monotonicity=+0.500
+
+=== d_high[L=168,atr=14]  (h=1, NW lag=17) ===
+  n_valid=71516  n_eff=4436.6  (独立度 0.06)
+  IC(pearson)=-0.0049  Rank-IC=+0.0033
+  blocked Rank-IC: mean=+0.0079 std=0.0125 IR=+0.629 (k=12)
+  beta=-6.87e-06  Newey-West t=-1.52
+  quintiles[+0.0001 -0.0000 -0.0001 +0.0001 -0.0000]  spread=-0.0001  monotonicity=-0.200
+=== d_high[L=168,atr=14] |v>0  (h=1, NW lag=14) ===
+  n_valid=36386  n_eff=2870.7  (独立度 0.08)
+  IC(pearson)=-0.0038  Rank-IC=+0.0063
+  blocked Rank-IC: mean=+0.0087 std=0.0246 IR=+0.352 (k=12)
+  beta=-5.161e-06  Newey-West t=-0.85
+  quintiles[+0.0000 -0.0001 -0.0002 -0.0001 -0.0000]  spread=-0.0001  monotonicity=-0.300
+
+=== d_high[L=168,atr=14]  (h=24, NW lag=23) ===
+  n_valid=70941  n_eff=3420.2  (独立度 0.05)
+  IC(pearson)=-0.0239  Rank-IC=-0.0057
+  blocked Rank-IC: mean=+0.0077 std=0.0423 IR=+0.182 (k=12)
+  beta=-0.0001564  Newey-West t=-1.74
+  quintiles[+0.0036 -0.0002 -0.0003 +0.0015 -0.0005]  spread=-0.0041  monotonicity=-0.700
+=== d_high[L=168,atr=14] |v>0  (h=24, NW lag=23) ===
+  n_valid=36082  n_eff=1956.7  (独立度 0.05)
+  IC(pearson)=-0.0279  Rank-IC=-0.0119
+  blocked Rank-IC: mean=+0.0016 std=0.0449 IR=+0.035 (k=12)
+  beta=-0.0001799  Newey-West t=-1.80
+  quintiles[+0.0041 +0.0004 -0.0010 +0.0010 +0.0000]  spread=-0.0041  monotonicity=-0.500
+
+=== d_low[L=168,atr=14]  (h=1, NW lag=17) ===
+  n_valid=71516  n_eff=4393.9  (独立度 0.06)
+  IC(pearson)=+0.0047  Rank-IC=-0.0062
+  blocked Rank-IC: mean=-0.0113 std=0.0162 IR=-0.695 (k=12)
+  beta=+5.663e-06  Newey-West t=+1.40
+  quintiles[+0.0000 -0.0000 -0.0000 +0.0000 +0.0001]  spread=+0.0001  monotonicity=+0.300
+=== d_low[L=168,atr=14] |v>0  (h=1, NW lag=14) ===
+  n_valid=36386  n_eff=2863.2  (独立度 0.08)
+  IC(pearson)=+0.0106  Rank-IC=+0.0003
+  blocked Rank-IC: mean=-0.0039 std=0.0227 IR=-0.170 (k=12)
+  beta=+1.205e-05  Newey-West t=+2.19
+  quintiles[-0.0001 -0.0002 -0.0001 -0.0000 +0.0000]  spread=+0.0002  monotonicity=+0.700
+
+=== d_low[L=168,atr=14]  (h=24, NW lag=23) ===
+  n_valid=70941  n_eff=3382.8  (独立度 0.05)
+  IC(pearson)=+0.0252  Rank-IC=-0.0159
+  blocked Rank-IC: mean=-0.0263 std=0.0492 IR=-0.534 (k=12)
+  beta=+0.0001389  Newey-West t=+1.80
+  quintiles[+0.0006 -0.0005 +0.0004 +0.0014 +0.0023]  spread=+0.0017  monotonicity=+0.700
+=== d_low[L=168,atr=14] |v>0  (h=24, NW lag=23) ===
+  n_valid=36082  n_eff=1950.3  (独立度 0.05)
+  IC(pearson)=+0.0304  Rank-IC=-0.0105
+  blocked Rank-IC: mean=-0.0222 std=0.0531 IR=-0.418 (k=12)
+  beta=+0.000163  Newey-West t=+1.93
+  quintiles[+0.0002 -0.0005 +0.0007 +0.0013 +0.0027]  spread=+0.0024  monotonicity=+0.900
+
