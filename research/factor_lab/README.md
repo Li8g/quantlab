@@ -66,7 +66,48 @@ Phase 2 诊断层施加——否则无法归因是度量有效还是采样有效
 因果性由 `test_shift_invariance` 守卫：追加未来 bar、原区间内每个值不变；
 `test_leaky_factor_caught` 用一个故意前视的因子证明该测试有牙。
 
-## 下一步（Phase 2）— 因子诊断 harness
+## Phase 2（done）— 因子诊断 harness
 
-Rank-IC / IC / IR、5 层分层回测、有效样本数、Newey–West 调整 t 值；在 pos_t 上
-首跑（含 v>0 条件采样作为 §13 消融的一格）。详见计划 §Phase 2。
+`diagnostics.py` + `run_diagnostics.py`：Rank-IC / IC / IR、5 层分层回测、有效样本数、
+Newey–West 调整 t 值；在 pos_t / d_high / d_low（含 v>0 §13 消融格）上首跑。判读 =
+`RESULTS_phase2_firstrun.md`（数字权威 `out/phase2_firstrun_{1d,1h}.txt`）。
+
+## Phase 3（done）— 负控全家桶（§6.6）
+
+`negative_controls.py` + `run_negative_controls.py`：七项负控——label shuffle /
+phase randomization / random factor（自相关类 null）+ one-bar delay / reversed time /
+exclude-current（机制/方向类）+ doubled fees（成本）。`test_factor_lab.py` 含验收：
+故意用 x_{t+1} 的泄漏因子被 one_bar_delay 抓住。
+
+**裁决（RESULTS_phase3.md）**：pos_t/d_high/d_low 的样本内 IC **机制干净但统计撑不住**——
+phase_random 1d 0/27、1h 3/27 全否决：让随机序列拥有相同持续性（φ≈0.77–0.89）即可复现
+同等 Rank-IC。**0/27 SURVIVES → vertical slice 不进 Phase 4–6**。下一步分叉见 RESULTS §裁决。
+
+> 运行（先 bars-export 出 CSV，见上）：
+> ```bash
+> cd research/factor_lab
+> ../optuna_toy/.venv/bin/python run_negative_controls.py --bars /tmp/btc_1d.csv \
+>     --interval-ms 86400000 --windows 20 50 100 --horizons 1 5 20 --n-perm 1000
+> ```
+
+## 分叉 A「换原料」（2026-06-18）— TSM 时序动量族
+
+价格通道族（pos_t/d_high/d_low）未过 Phase 3 后取分叉 A：换 `LEARN-strategy-directions-survey.md`
+§1.1 最优先方向 **TSM 时序动量族**，同一 harness 重跑 Phase 1–3（基础设施零改，只加因子 +
+`--family tsm` 旗标）。`factors.py` 新增：
+- `tsm_return(x, L)` —— L 期累计对数收益 x_t−x_{t−L}（动量直接度量；tsm_return(·,1)≡velocity）。
+- `realized_vol(x, n)` —— 1-bar 对数收益滚动样本标准差（vol targeting 的 σ̂）。
+- `tsm_volnorm(x, L, vw)` —— 风险调整动量 = TSM/(σ̂·√L)（Moskowitz-Ooi-Pedersen；第三种
+  归一化，分母用已实现波动，对照 pos_t 通道宽 / d_high·d_low 的 ATR）。
+
+> 运行：
+> ```bash
+> ../optuna_toy/.venv/bin/python run_diagnostics.py --bars /tmp/btc_1d.csv \
+>     --interval-ms 86400000 --family tsm --windows 20 50 100 --horizons 1 5 20 --vol-window 100
+> ../optuna_toy/.venv/bin/python run_negative_controls.py --bars /tmp/btc_1d.csv \
+>     --interval-ms 86400000 --family tsm --windows 20 50 100 --horizons 1 5 20 --vol-window 100 --n-perm 1000
+> ```
+
+**裁决（RESULTS_phaseA_tsm.md）**：TSM 族同样 **0/18 SURVIVES**（1d/1h 均），且败因与 pos_t 同一根——
+phase_random 0/18、random_factor 0/18：TSM 自相关更高（φ≈0.91 vs pos_t 0.77），同持续性随机序列复现
+同等 Rank-IC。换原料未改结论 → 证据进一步偏向「单资产价格-only 因子日频 BTC 无稳健 edge」。

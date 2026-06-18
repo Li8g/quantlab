@@ -65,3 +65,20 @@ def detect_gaps(open_time_ms: np.ndarray, interval_ms: int) -> np.ndarray:
 def log_price(close: np.ndarray) -> np.ndarray:
     """对数价格 x_t = ln(p_t)（§7.1：消除价格水平漂移的标准变换）。"""
     return np.log(close)
+
+
+def reverse_gap_mask(is_gap: np.ndarray) -> np.ndarray:
+    """把 is_gap 映射到**时间反向**后的序列（reversed_time 负控用）。
+
+    语义 is_gap[i] = bar i **前**有缺口。时间反转后，原来"i 前"的缺口落到相邻 bar 的
+    **另一侧** → 不是简单的 is_gap[::-1]（那样会错位一格、把恒 False 的首根 gap 丢到尾部）。
+    正确映射：rev[0]=False，rev[j]=is_gap[N−j]（j≥1）。
+
+    例：is_gap=[F,F,T,F]（bar2 前有缺口）→ 反向序列 bar 顺序 [3,2,1,0]，缺口落在反向
+    位置 1 与 2 之间 → rev=[F,F,T,F]（rev[2]=True）；而 is_gap[::-1]=[F,T,F,F] 是错的。
+    """
+    n = len(is_gap)
+    rev = np.zeros(n, dtype=bool)
+    if n > 1:
+        rev[1:] = is_gap[:0:-1]
+    return rev

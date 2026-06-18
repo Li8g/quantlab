@@ -21,7 +21,14 @@ import numpy as np
 
 from data import detect_gaps, load_bars, log_price
 from diagnostics import diagnose
-from factors import channel_position, d_high, d_low, velocity
+from factors import (
+    channel_position,
+    d_high,
+    d_low,
+    tsm_return,
+    tsm_volnorm,
+    velocity,
+)
 
 
 def _mask_positive_velocity(factor: np.ndarray, v: np.ndarray) -> np.ndarray:
@@ -38,6 +45,13 @@ def main() -> None:
     ap.add_argument("--windows", type=int, nargs="+", default=[20, 50, 100])
     ap.add_argument("--horizons", type=int, nargs="+", default=[1, 5, 20])
     ap.add_argument("--atr-period", type=int, default=14)
+    ap.add_argument(
+        "--family",
+        choices=["channel", "tsm"],
+        default="channel",
+        help="channel=pos_t/d_high/d_low（价格通道）；tsm=时序动量族（W3 分叉 A）",
+    )
+    ap.add_argument("--vol-window", type=int, default=100, help="tsm_volnorm 的 σ̂ 窗口")
     args = ap.parse_args()
 
     bars = load_bars(args.bars)
@@ -49,15 +63,23 @@ def main() -> None:
     print(f"# bars={len(bars)}  gaps={n_gap}  pair-file={args.bars}\n")
 
     for L in args.windows:
-        factors = {
-            f"pos_t[L={L}]": channel_position(x, L, is_gap=is_gap),
-            f"d_high[L={L},atr={args.atr_period}]": d_high(
-                x, hi, lo, L, args.atr_period, is_gap=is_gap
-            ),
-            f"d_low[L={L},atr={args.atr_period}]": d_low(
-                x, hi, lo, L, args.atr_period, is_gap=is_gap
-            ),
-        }
+        if args.family == "channel":
+            factors = {
+                f"pos_t[L={L}]": channel_position(x, L, is_gap=is_gap),
+                f"d_high[L={L},atr={args.atr_period}]": d_high(
+                    x, hi, lo, L, args.atr_period, is_gap=is_gap
+                ),
+                f"d_low[L={L},atr={args.atr_period}]": d_low(
+                    x, hi, lo, L, args.atr_period, is_gap=is_gap
+                ),
+            }
+        else:  # tsm
+            factors = {
+                f"tsm_ret[L={L}]": tsm_return(x, L, is_gap=is_gap),
+                f"tsm_vol[L={L},vw={args.vol_window}]": tsm_volnorm(
+                    x, L, args.vol_window, is_gap=is_gap
+                ),
+            }
         for name, f in factors.items():
             for h in args.horizons:
                 print(diagnose(name, f, x, h, is_gap=is_gap).format())

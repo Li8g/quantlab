@@ -1,0 +1,30 @@
+# B' residual cross-sec momentum  assets=15  w_beta=100
+# git=7ec2af8  inputs_sha256=49cad23dc73b14f7  n_perm=500  seed=0  glob=/tmp/cs/*_1d.csv
+# market return = 横截面等权 1-bar 对数收益均值；预注册停止: NW-t<1.5 或 cs_random_factor 失败 → 关线
+# ⚠️ 残差路径 x̃=cumsum(Δx−β·r_mkt) 是**研究诊断序列**，非可交易净收益：实做需做空市场篮子
+#    + β 估计误差 + 两腿成本；下表 IC / 多空价差均为该合成路径上的 gross 量。
+
+=== resid_tsm[L=20]  (h=20, NW lag=19) ===
+  n_periods=2828  avg_assets=13.6
+  mean cross-sec Rank-IC=+0.0378  IR=+0.113  Newey-West t=+2.00
+  hit-rate(ic>0)=55.5%  long-short spread=+207.7bps/period
+  [PASS] cs_label_shuffle   base=+0.0378 ctrl=+0.0001  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0378 ctrl=-0.0003  p=0.0479  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  >>> 预注册判据: NW-t=+2.00 (≥1.5?) & cs_random_factor=FAIL → CLOSE-line
+
+=== resid_tsm[L=50]  (h=20, NW lag=19) ===
+  n_periods=2798  avg_assets=13.6
+  mean cross-sec Rank-IC=+0.0320  IR=+0.095  Newey-West t=+1.51
+  hit-rate(ic>0)=54.8%  long-short spread=+200.7bps/period
+  [PASS] cs_label_shuffle   base=+0.0320 ctrl=+0.0000  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0320 ctrl=-0.0002  p=0.1357  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  >>> 预注册判据: NW-t=+1.51 (≥1.5?) & cs_random_factor=FAIL → CLOSE-line
+
+=== resid_tsm[L=100]  (h=20, NW lag=19) ===
+  n_periods=2748  avg_assets=13.6
+  mean cross-sec Rank-IC=+0.0234  IR=+0.067  Newey-West t=+1.05
+  hit-rate(ic>0)=54.4%  long-short spread=+98.7bps/period
+  [PASS] cs_label_shuffle   base=+0.0234 ctrl=-0.0001  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0234 ctrl=-0.0006  p=0.3014  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  >>> 预注册判据: NW-t=+1.05 (≥1.5?) & cs_random_factor=FAIL → CLOSE-line
+

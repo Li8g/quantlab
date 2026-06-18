@@ -15,7 +15,7 @@ import tempfile
 
 import numpy as np
 
-from data import detect_gaps, load_bars, log_price
+from data import detect_gaps, load_bars, log_price, reverse_gap_mask
 from diagnostics import (
     _auto_nw_lag,
     diagnose,
@@ -30,11 +30,32 @@ from factors import (
     channel_position,
     d_high,
     d_low,
+    realized_vol,
     rolling_extremes,
     true_range,
+    tsm_return,
+    tsm_volnorm,
     velocity,
 )
 from ledger import TrialRecord, append_record, read_records
+from negative_controls import (
+    BatteryResult,
+    ar1_surrogate,
+    control_doubled_fees,
+    control_exclude_current,
+    control_label_shuffle,
+    control_one_bar_delay,
+    control_phase_randomization,
+    control_random_factor,
+    control_reversed_time,
+)
+from cross_sectional import (
+    build_panel,
+    cross_sectional_ic,
+    cs_control_label_shuffle,
+    diagnose_cs,
+    nw_mean_t,
+)
 
 DAY_MS = 24 * 60 * 60 * 1000
 
@@ -89,6 +110,17 @@ def test_load_and_gaps() -> None:
 
         lp = log_price(bars.close)
         assert np.isclose(lp[0], np.log(105.0))
+
+
+def test_reverse_gap_mask() -> None:
+    # is_gap[2]=True（bar2 前有缺口）；时间反向后缺口应落在反向位置 2，而非 is_gap[::-1] 的位置 1。
+    g = np.array([False, False, True, False])
+    r = reverse_gap_mask(g)
+    assert list(r) == [False, False, True, False], list(r)
+    assert list(r) != list(g[::-1])  # 与朴素反转不同（后者错位一格）
+    # 全 False（无缺口，1d 主场景）→ 反转仍全 False（与 [::-1] 一致，1d 结论不受影响）
+    g0 = np.zeros(5, dtype=bool)
+    assert not reverse_gap_mask(g0).any()
 
 
 def test_bad_header_rejected() -> None:
@@ -167,6 +199,15 @@ def test_shift_invariance() -> None:
     assert _same(
         d_low(c, h, l, 20, 14), d_low(c_full, h_full, l_full, 20, 14)[:n]
     ), "d_low 非因果"
+    assert _same(
+        tsm_return(c, 20), tsm_return(c_full, 20)[:n]
+    ), "tsm_return 非因果"
+    assert _same(
+        realized_vol(c, 30), realized_vol(c_full, 30)[:n]
+    ), "realized_vol 非因果"
+    assert _same(
+        tsm_volnorm(c, 20, 30), tsm_volnorm(c_full, 20, 30)[:n]
+    ), "tsm_volnorm 非因果"
 
 
 def _leaky_pos(x: np.ndarray, L: int) -> np.ndarray:
@@ -249,6 +290,50 @@ def test_d_high_inherits_gap_mask() -> None:
     assert not np.isnan(dh[11]), "远离缺口的 bar 应正常计算"
 
 
+# ---------------------------------------------------------------- 分叉 A：TSM 族
+
+
+def test_tsm_return_values() -> None:
+    x = np.array([0.0, 1.0, 2.0, 4.0, 8.0])
+    t1 = tsm_return(x, 1)  # ≡ velocity(x,1)：x_t − x_{t−1}
+    assert np.isnan(t1[0]) and np.allclose(t1[1:], [1.0, 1.0, 2.0, 4.0])
+    t2 = tsm_return(x, 2)  # x_t − x_{t−2}
+    assert np.isnan(t2[0]) and np.isnan(t2[1])
+    assert np.allclose(t2[2:], [2 - 0, 4 - 1, 8 - 2])
+    # gap@3：回看窗 (t−2, t] 含缺口的 bar 置 NaN（t=3 窗[2,3]、t=4 窗[3,4] 命中）
+    is_gap = np.zeros(5, dtype=bool)
+    is_gap[3] = True
+    tg = tsm_return(x, 2, is_gap=is_gap)
+    assert np.isclose(tg[2], 2.0)  # 窗[1,2] 无缺口
+    assert np.isnan(tg[3]) and np.isnan(tg[4])
+
+
+def test_realized_vol_values() -> None:
+    # 恒定收益 → 样本标准差 0；暖机：窗 n=3 需 3 个 1-bar 收益。
+    x = np.array([0.0, 1.0, 2.0, 3.0, 4.0])  # r = 1 each
+    rv = realized_vol(x, 3)
+    assert np.isnan(rv[0]) and np.isnan(rv[1])  # 暖机不足
+    assert np.isclose(rv[2], 0.0)
+    x2 = np.array([0.0, 1.0, 0.0, 1.0, 0.0])  # r = [_, 1, -1, 1, -1]
+    rv2 = realized_vol(x2, 3)
+    assert np.isclose(rv2[2], np.sqrt(2.0))  # std([1,-1], ddof=1) = √2
+    # gap@2 → r[2] 排除出窗：t=2 窗仅剩 1 个有效收益 → NaN
+    is_gap = np.zeros(5, dtype=bool)
+    is_gap[2] = True
+    rv3 = realized_vol(x2, 3, is_gap=is_gap)
+    assert np.isnan(rv3[2])
+
+
+def test_tsm_volnorm_values() -> None:
+    # σ̂=0（恒定收益）处 → 无量纲量未定义 = NaN。
+    x = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0])
+    assert np.all(np.isnan(tsm_volnorm(x, 2, 3)))
+    # 变动收益：手算一格。tsm_ret[4]=x[4]−x[2]=1；σ̂(vw=3)[4]=std([-1,2,-1],ddof1)=√3
+    x2 = np.array([0.0, 1.0, 0.0, 2.0, 1.0, 3.0])
+    tv = tsm_volnorm(x2, 2, 3)
+    assert np.isclose(tv[4], 1.0 / (np.sqrt(3.0) * np.sqrt(2.0)))  # = 1/√6
+
+
 # ---------------------------------------------------------------- Phase 2
 
 def test_forward_return() -> None:
@@ -324,10 +409,148 @@ def test_diagnose_endtoend() -> None:
     assert isinstance(card.format(), str)
 
 
+# ---------------------------------------------------------------- Phase 3（负控）
+
+_NP = 400  # 测试用较小的 null 重抽样数（够分辨 alpha=0.01）
+
+
+def test_label_shuffle_null() -> None:
+    """真信号 → 实测 IC 在打乱标签 null 之外（pass）；纯噪声 → 不显著（fail）。"""
+    rng = np.random.default_rng(7)
+    n = 3000
+    y = rng.normal(size=n)
+    x = 0.3 * y + np.sqrt(1 - 0.09) * rng.normal(size=n)
+    assert control_label_shuffle(x, y, n_perm=_NP, seed=1).passed
+    xn, yn = rng.normal(size=n), rng.normal(size=n)
+    assert not control_label_shuffle(xn, yn, n_perm=_NP, seed=1).passed
+
+
+def test_phase_randomization_controls_autocorr() -> None:
+    """phase_random 的牙：两条**独立**强自相关序列会有伪 IC，但保留自相关的 null 应判
+    其不显著（pass=False）；真相关对则 pass=True。"""
+    rng = np.random.default_rng(0)
+    n = 4000
+    x_ar = ar1_surrogate(n, 0.95, rng)
+    y_ar = ar1_surrogate(n, 0.95, rng)  # 与 x 独立
+    assert not control_phase_randomization(x_ar, y_ar, n_perm=_NP, seed=2).passed
+    y_true = x_ar + 0.5 * rng.normal(size=n)  # 真相关（同自相关结构）
+    assert control_phase_randomization(x_ar, y_true, n_perm=_NP, seed=2).passed
+
+
+def test_random_factor_null() -> None:
+    """AR(1) 匹配的随机因子 null：独立两序列不过关，真相关过关。"""
+    rng = np.random.default_rng(3)
+    n = 4000
+    x = ar1_surrogate(n, 0.9, rng)
+    y_indep = ar1_surrogate(n, 0.9, rng)
+    assert not control_random_factor(x, y_indep, n_perm=_NP, seed=4).passed
+    y_true = x + 0.5 * rng.normal(size=n)
+    assert control_random_factor(x, y_true, n_perm=_NP, seed=4).passed
+
+
+def test_one_bar_delay_catches_leak() -> None:
+    """验收：用 x_{t+1}（这里直接 = 标签）的泄漏因子，延迟一根后崩塌 → 被捕（fail）；
+    真·持续型因子延迟后只温和衰减 → pass。"""
+    rng = np.random.default_rng(20)
+    n = 2500
+    fwd = rng.normal(size=n)
+    leaky = fwd + 0.01 * rng.normal(size=n)  # 偷看了标签本身
+    assert not control_one_bar_delay(leaky, fwd).passed  # 延迟去掉偷看 → 崩塌=被捕
+    z = ar1_surrogate(n, 0.9, rng)            # 持续型真因子
+    fwd2 = z + 0.5 * rng.normal(size=n)
+    assert control_one_bar_delay(z, fwd2).passed
+
+
+def test_reversed_and_exclude_comparators() -> None:
+    assert control_reversed_time(0.10, 0.02).passed       # 反向远弱 → 有时间之矢
+    assert not control_reversed_time(0.10, 0.15).passed   # 倒放更强 → 伪影
+    assert control_exclude_current(0.08, 0.10).passed     # 排除当前 bar 仍保住
+    assert not control_exclude_current(0.01, 0.10).passed  # 只靠当前 bar → 边界 look-ahead
+
+
+def test_doubled_fees_margin() -> None:
+    rng = np.random.default_rng(9)
+    n = 3000
+    f = rng.normal(size=n)
+    fwd_big = 0.05 * f + 0.01 * rng.normal(size=n)     # 价差远超 2× 成本
+    assert control_doubled_fees(f, fwd_big, round_trip_bps=30.0).passed
+    fwd_small = 1e-4 * f + 0.05 * rng.normal(size=n)   # 价差清不掉成本
+    assert not control_doubled_fees(f, fwd_small, round_trip_bps=30.0).passed
+
+
+def test_battery_survives_on_true_signal() -> None:
+    """强真信号七项全过；BatteryResult 汇总/裁决可格式化。"""
+    rng = np.random.default_rng(1)
+    n = 4000
+    x = ar1_surrogate(n, 0.9, rng)
+    fwd = 0.03 * x + 0.01 * rng.normal(size=n)
+    real_ic = float(np.corrcoef(x, fwd)[0, 1])
+    results = [
+        control_label_shuffle(x, fwd, n_perm=_NP, seed=1),
+        control_phase_randomization(x, fwd, n_perm=_NP, seed=1),
+        control_random_factor(x, fwd, n_perm=_NP, seed=1),
+        control_one_bar_delay(x, fwd),
+        control_reversed_time(real_ic, 0.0),       # 合成对无时间结构，反向≈0
+        control_exclude_current(real_ic, real_ic),  # 合成对无当前 bar 边界依赖
+        control_doubled_fees(x, fwd, round_trip_bps=30.0),
+    ]
+    bat = BatteryResult("synthetic true signal", results)
+    assert bat.survives, [r.format() for r in results if not r.passed]
+    assert "SURVIVES" in bat.format()
+
+
+# ---------------------------------------------------------------- 分叉 B（横截面）
+
+
+def test_build_panel_alignment() -> None:
+    pa = {
+        "AAA": (np.array([0, 1, 2, 3]) * DAY_MS, np.array([1.0, 2, 3, 4]),
+                np.array([0.1, 0.2, 0.3, 0.4])),
+        "BBB": (np.array([2, 3, 4, 5]) * DAY_MS, np.array([5.0, 6, 7, 8]),
+                np.array([0.5, 0.6, 0.7, 0.8])),
+    }
+    times, syms, F, R = build_panel(pa)
+    assert list((times / DAY_MS).astype(int)) == [0, 1, 2, 3, 4, 5]
+    assert syms == ["AAA", "BBB"]
+    assert F[0, 0] == 1.0 and np.isnan(F[0, 1])      # 仅 AAA 有 t=0
+    assert F[2, 0] == 3.0 and F[2, 1] == 5.0          # t=2 两者都有
+    assert np.isnan(F[5, 0]) and R[5, 1] == 0.8       # 仅 BBB 有 t=5
+
+
+def test_cross_sectional_ic_recovers() -> None:
+    """横截面上因子预测收益 → mean IC 还原且 NW-t 显著、label-shuffle 过（验收）。"""
+    rng = np.random.default_rng(0)
+    T, A = 400, 10
+    F = rng.normal(size=(T, A))
+    R = 0.5 * F + rng.normal(size=(T, A))  # 每个时点跨资产 F 预测 R
+    card = diagnose_cs("syn", F, R, h=1, min_assets=5)
+    assert card.mean_ic > 0.2, card.mean_ic
+    assert card.nw_t > 5.0, card.nw_t
+    assert cs_control_label_shuffle(F, R, n_perm=200, seed=1).passed
+
+
+def test_cross_sectional_null() -> None:
+    """因子与收益横截面无关 → mean IC≈0、label-shuffle 判不显著（验收有牙）。"""
+    rng = np.random.default_rng(1)
+    T, A = 400, 10
+    F, R = rng.normal(size=(T, A)), rng.normal(size=(T, A))
+    card = diagnose_cs("null", F, R, h=1, min_assets=5)
+    assert abs(card.mean_ic) < 0.1, card.mean_ic
+    assert not cs_control_label_shuffle(F, R, n_perm=200, seed=1).passed
+
+
+def test_nw_mean_t_basic() -> None:
+    # 常数序列 → 均值精确、方差 0 → t=NaN（不炸）；含 NaN 行被丢弃。
+    v = np.array([0.05, 0.05, 0.05, np.nan, 0.05])
+    mean, t, n = nw_mean_t(v, nw_lag=1)
+    assert np.isclose(mean, 0.05) and n == 4 and np.isnan(t)
+
+
 def main() -> None:
     # Phase 0
     test_ledger_roundtrip()
     test_load_and_gaps()
+    test_reverse_gap_mask()
     test_bad_header_rejected()
     # Phase 1
     test_velocity()
@@ -340,6 +563,10 @@ def main() -> None:
     test_atr_values()
     test_d_high_d_low_values()
     test_d_high_inherits_gap_mask()
+    # 分叉 A：TSM 族
+    test_tsm_return_values()
+    test_realized_vol_values()
+    test_tsm_volnorm_values()
     # Phase 2
     test_forward_return()
     test_known_ic_recovered()
@@ -347,9 +574,22 @@ def main() -> None:
     test_quantile_monotonic()
     test_effective_sample_autocorr()
     test_diagnose_endtoend()
+    # Phase 3（负控）
+    test_label_shuffle_null()
+    test_phase_randomization_controls_autocorr()
+    test_random_factor_null()
+    test_one_bar_delay_catches_leak()
+    test_reversed_and_exclude_comparators()
+    test_doubled_fees_margin()
+    test_battery_survives_on_true_signal()
+    # 分叉 B（横截面）
+    test_build_panel_alignment()
+    test_cross_sectional_ic_recovers()
+    test_cross_sectional_null()
+    test_nw_mean_t_basic()
     print(
-        "PASS: factor_lab Phase 0+1+1.5+2 "
-        "(substrate + factors + diagnostics: IC/IR/quantile/n_eff/Newey-West)"
+        "PASS: factor_lab Phase 0+1+1.5+2+3 + 分叉A(TSM) + 分叉B(横截面) "
+        "(substrate + factors + diagnostics + negative-control battery + cross-sectional)"
     )
 
 

@@ -1,0 +1,77 @@
+/home/l9g/quantlab/research/factor_lab/run_cross_sectional.py:114: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  s: __import__("datetime").datetime.utcfromtimestamp(
+# assets=15  family=tsm  min_assets=5  n_perm=500  ls_frac=0.3  round_trip=30.0bps
+# ADAUSDT:2018-04-17  AVAXUSDT:2020-09-22  BNBUSDT:2017-11-06  BTCUSDT:2017-08-17  DOGEUSDT:2019-07-05  DOTUSDT:2020-08-18  EOSUSDT:2018-05-28  ETCUSDT:2018-06-12  ETHUSDT:2017-08-17  LINKUSDT:2019-01-16  LTCUSDT:2017-12-13  SOLUSDT:2020-08-11  TRXUSDT:2018-06-11  XLMUSDT:2018-05-31  XRPUSDT:2018-05-04
+
+=== tsm_ret[L=20] h=20  (h=20, NW lag=19) ===
+  n_periods=2928  avg_assets=13.7
+  mean cross-sec Rank-IC=+0.0240  IR=+0.069  Newey-West t=+1.22
+  hit-rate(ic>0)=53.8%  long-short spread=+194.5bps/period
+=== negative controls :: tsm_ret[L=20] h=20 ===
+  [PASS] cs_label_shuffle   base=+0.0240 ctrl=+0.0001  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0240 ctrl=-0.0005  p=0.2096  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  [PASS] one_bar_delay      base=+0.0240 ctrl=+0.0216  :: 延迟后保住 90% mean IC（≥50%）
+  [FAIL] reversed_time      base=+0.0240 ctrl=+0.0240  :: 反向 |mean IC| 达正向的 100% → 倒放也成立=伪影
+  [PASS] doubled_fees       base=+194.5075 ctrl=+134.5075  :: |多空价差| 194.5bps − 翻倍成本 60bps = 净 +134.5bps
+  VERDICT: FLAGGED (3/5 pass)
+
+=== tsm_vol[L=20,vw=100] h=20  (h=20, NW lag=19) ===
+  n_periods=2849  avg_assets=13.6
+  mean cross-sec Rank-IC=+0.0291  IR=+0.086  Newey-West t=+1.49
+  hit-rate(ic>0)=53.4%  long-short spread=+183.6bps/period
+=== negative controls :: tsm_vol[L=20,vw=100] h=20 ===
+  [PASS] cs_label_shuffle   base=+0.0291 ctrl=-0.0005  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0291 ctrl=+0.0002  p=0.1297  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  [PASS] one_bar_delay      base=+0.0291 ctrl=+0.0278  :: 延迟后保住 96% mean IC（≥50%）
+  [PASS] reversed_time      base=+0.0291 ctrl=+0.0259  :: 反向 |mean IC| 仅正向的 89%（<100%）→ 有时间之矢
+  [PASS] doubled_fees       base=+183.5660 ctrl=+123.5660  :: |多空价差| 183.6bps − 翻倍成本 60bps = 净 +123.6bps
+  VERDICT: FLAGGED (4/5 pass)
+
+=== tsm_ret[L=50] h=20  (h=20, NW lag=19) ===
+  n_periods=2898  avg_assets=13.6
+  mean cross-sec Rank-IC=+0.0222  IR=+0.064  Newey-West t=+1.05
+  hit-rate(ic>0)=52.3%  long-short spread=+177.4bps/period
+=== negative controls :: tsm_ret[L=50] h=20 ===
+  [PASS] cs_label_shuffle   base=+0.0222 ctrl=+0.0001  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0222 ctrl=-0.0005  p=0.2934  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  [PASS] one_bar_delay      base=+0.0222 ctrl=+0.0208  :: 延迟后保住 93% mean IC（≥50%）
+  [FAIL] reversed_time      base=+0.0222 ctrl=+0.0306  :: 反向 |mean IC| 达正向的 138% → 倒放也成立=伪影
+  [PASS] doubled_fees       base=+177.4063 ctrl=+117.4063  :: |多空价差| 177.4bps − 翻倍成本 60bps = 净 +117.4bps
+  VERDICT: FLAGGED (3/5 pass)
+
+=== tsm_vol[L=50,vw=100] h=20  (h=20, NW lag=19) ===
+  n_periods=2849  avg_assets=13.6
+  mean cross-sec Rank-IC=+0.0247  IR=+0.073  Newey-West t=+1.17
+  hit-rate(ic>0)=53.5%  long-short spread=+184.6bps/period
+=== negative controls :: tsm_vol[L=50,vw=100] h=20 ===
+  [PASS] cs_label_shuffle   base=+0.0247 ctrl=-0.0004  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0247 ctrl=-0.0003  p=0.2575  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  [PASS] one_bar_delay      base=+0.0247 ctrl=+0.0236  :: 延迟后保住 96% mean IC（≥50%）
+  [FAIL] reversed_time      base=+0.0247 ctrl=+0.0501  :: 反向 |mean IC| 达正向的 203% → 倒放也成立=伪影
+  [PASS] doubled_fees       base=+184.6403 ctrl=+124.6403  :: |多空价差| 184.6bps − 翻倍成本 60bps = 净 +124.6bps
+  VERDICT: FLAGGED (3/5 pass)
+
+=== tsm_ret[L=100] h=20  (h=20, NW lag=19) ===
+  n_periods=2848  avg_assets=13.6
+  mean cross-sec Rank-IC=+0.0269  IR=+0.073  Newey-West t=+1.16
+  hit-rate(ic>0)=53.5%  long-short spread=+157.2bps/period
+=== negative controls :: tsm_ret[L=100] h=20 ===
+  [PASS] cs_label_shuffle   base=+0.0269 ctrl=+0.0002  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0269 ctrl=-0.0005  p=0.2555  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  [PASS] one_bar_delay      base=+0.0269 ctrl=+0.0270  :: 延迟后保住 100% mean IC（≥50%）
+  [FAIL] reversed_time      base=+0.0269 ctrl=+0.0385  :: 反向 |mean IC| 达正向的 143% → 倒放也成立=伪影
+  [PASS] doubled_fees       base=+157.2363 ctrl=+97.2363  :: |多空价差| 157.2bps − 翻倍成本 60bps = 净 +97.2bps
+  VERDICT: FLAGGED (3/5 pass)
+
+=== tsm_vol[L=100,vw=100] h=20  (h=20, NW lag=19) ===
+  n_periods=2848  avg_assets=13.6
+  mean cross-sec Rank-IC=+0.0304  IR=+0.088  Newey-West t=+1.40
+  hit-rate(ic>0)=53.6%  long-short spread=+101.3bps/period
+=== negative controls :: tsm_vol[L=100,vw=100] h=20 ===
+  [PASS] cs_label_shuffle   base=+0.0304 ctrl=+0.0003  p=0.0020  :: 实测 mean IC 在打乱资产标签 null 之外
+  [FAIL] cs_random_factor   base=+0.0304 ctrl=-0.0005  p=0.1996  :: 逐资产 AR(1) 随机面板即可复现 → 仅持续性artifact，非真横截面信息
+  [PASS] one_bar_delay      base=+0.0304 ctrl=+0.0303  :: 延迟后保住 100% mean IC（≥50%）
+  [PASS] reversed_time      base=+0.0304 ctrl=+0.0289  :: 反向 |mean IC| 仅正向的 95%（<100%）→ 有时间之矢
+  [PASS] doubled_fees       base=+101.2830 ctrl=+41.2830  :: |多空价差| 101.3bps − 翻倍成本 60bps = 净 +41.3bps
+  VERDICT: FLAGGED (4/5 pass)
+

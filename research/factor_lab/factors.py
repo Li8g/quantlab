@@ -22,6 +22,15 @@ true_range，并把滚动极值抽成共享 rolling_extremes（pos_t 与 d_high/
 ATR 必须同量纲，否则量纲错配；log-ATR ≈ 分数幅度、对 BTC 3k→100k 量级 scale-free，
 是后续 d_ma 等 ATR 归一化因子的公共分母。（决策记录见 ga-rl-bayesian-research 记忆；
 若需常规原始价 ATR 改 true_range 的入参即可。）
+
+W3 分叉 A「换原料」（2026-06-18）：pos_t/d_high/d_low 价格通道族未过 Phase 3 负控
+（phase_random 0/27——与同持续性随机序列不可区分）。换 TSM 时序动量族
+（`docs/learn/LEARN-strategy-directions-survey.md` §1.1，最优先方向）重跑 Phase 1–3：
+- `tsm_return`     = L 期对数收益（动量直接度量）。
+- `realized_vol`   = 1-bar 对数收益滚动样本标准差（vol targeting 的 σ̂）。
+- `tsm_volnorm`    = 风险调整动量（Moskowitz-Ooi-Pedersen），= TSM /(σ̂·√L)；与
+  pos_t（通道宽自归一）、d_high/d_low（ATR 归一）同源不同分母的第三种归一化。
+全部因果，同样受 shift-invariance 守卫。
 """
 
 from __future__ import annotations
@@ -207,3 +216,72 @@ def d_low(
     valid = (a > 0) & ~np.isnan(LL)
     d[valid] = (log_close[valid] - LL[valid]) / a[valid]
     return d
+
+
+# ---------------------------------------------------------------- W3 分叉 A：TSM 族
+
+
+def tsm_return(log_close: np.ndarray, L: int, *, is_gap: np.ndarray | None = None) -> np.ndarray:
+    """时序动量 TSM_t = x_t − x_{t−L}（§1.1，对数价 = L 期累计对数收益）。因果。
+
+    动量直接度量：过去 L 根的累计趋势预测未来收益（与 pos_t 不同——pos_t 是区间内
+    相对位置，本因子是带方向带量级的趋势本身）。注意 tsm_return(·,1) ≡ velocity(·,1)。
+
+    前 L 根（暖机不足）= NaN；回看窗 (t−L, t] 含缺口 → 累计收益跨缺口、非真实位移，
+    置 NaN（§6.6，与 rolling_extremes 同一缺口语义）。
+    """
+    if L < 1:
+        raise ValueError("tsm_return: L must be >= 1")
+    n = len(log_close)
+    out = np.full(n, NAN)
+    for t in range(L, n):
+        if is_gap is not None and np.any(is_gap[t - L + 1 : t + 1]):
+            continue
+        out[t] = log_close[t] - log_close[t - L]
+    return out
+
+
+def realized_vol(log_close: np.ndarray, n: int, *, is_gap: np.ndarray | None = None) -> np.ndarray:
+    """已实现波动 σ̂_t = 过去 n 根 1-bar 对数收益的样本标准差（ddof=1，§1.1 vol
+    targeting 的 σ̂）。因果。
+
+    1-bar 收益 r_t = x_t − x_{t−1}；is_gap[t]=True → r_t 跨缺口，置 NaN 并排除出窗口
+    （不把跨缺口跳变当作一根 bar 的波动）。窗内有效收益 < 2 个（暖机/缺口太多）= NaN。
+    """
+    if n < 2:
+        raise ValueError("realized_vol: n must be >= 2")
+    m = len(log_close)
+    r = np.full(m, NAN)
+    if m > 1:
+        r[1:] = log_close[1:] - log_close[:-1]
+    if is_gap is not None:
+        r[is_gap] = NAN
+    out = np.full(m, NAN)
+    for t in range(n - 1, m):
+        win = r[t - n + 1 : t + 1]
+        win = win[~np.isnan(win)]
+        if len(win) >= 2:
+            out[t] = win.std(ddof=1)
+    return out
+
+
+def tsm_volnorm(
+    log_close: np.ndarray,
+    L: int,
+    vol_window: int,
+    *,
+    is_gap: np.ndarray | None = None,
+) -> np.ndarray:
+    """波动率归一化时序动量 = (x_t − x_{t−L}) / (σ̂_t · √L)（§1.1 风险调整动量，
+    Moskowitz-Ooi-Pedersen），因果。
+
+    σ̂ = realized_vol(vol_window)；√L 把 1-bar σ 放大到 L 期尺度 → 无量纲、跨 regime
+    可比。这是 pos_t（通道宽自归一）/ d_high·d_low（ATR 归一）之外的**第三种归一化**：
+    用已实现波动做分母。TSM 或 σ̂ 暖机/缺口、σ̂<=0 任一 → NaN。
+    """
+    tsm = tsm_return(log_close, L, is_gap=is_gap)
+    sig = realized_vol(log_close, vol_window, is_gap=is_gap)
+    out = np.full(len(log_close), NAN)
+    valid = (sig > 0) & ~np.isnan(tsm)
+    out[valid] = tsm[valid] / (sig[valid] * np.sqrt(L))
+    return out
