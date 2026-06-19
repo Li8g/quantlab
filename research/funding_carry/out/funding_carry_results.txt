@@ -1,0 +1,28 @@
+=== delta-neutral funding carry — 7423 intervals, 2019-09-10 → 2026-06-19 ===
+taker=5.0bps/leg  rebalance=0.0bps/int  regime-gate=5.0%/yr
+
+(1) cost-free, hedge realism:
+  funding-only (perfect-hedge fantasy) CAGR=+12.47%/yr  Sharpe= 16.94  maxDD=  1.5%  cum= +121.8%
+  + real basis P&L (delta-neutral)   CAGR=+12.26%/yr  Sharpe=  2.37  maxDD=  8.7%  cum= +119.0%
+  basis P&L: mean=-0.07%/yr  std(8h)=0.148%  vs funding std(8h)=0.021%
+  corr(carry, BTC spot ret) = +0.021   (≈0 ⇒ diversifying)
+
+(2) net, always-on:
+  always-on (taker 5.0bps, reb 0.0bps) CAGR=+12.22%/yr  Sharpe=  2.36  maxDD=  8.7%  cum= +118.5%
+
+(3) net, regime-conditioned (hold when ann.funding > 5.0%/yr):
+  time in market = 66.8%   entries = 690
+  conditioned (taker 5.0bps)         CAGR= -8.30%/yr  Sharpe= -1.67  maxDD= 59.0%  cum=  -44.4%
+
+(4) doubled-fees control (always-on):
+  always-on (taker 10.0bps)          CAGR=+12.19%/yr  Sharpe=  2.35  maxDD=  8.7%  cum= +118.1%
+
+(5) by year (gross + basis, cost-free CAGR):
+  2019: CAGR= +5.17%/yr  pos-funding= 82%  n=337
+  2020: CAGR=+18.28%/yr  pos-funding= 86%  n=1098
+  2021: CAGR=+35.84%/yr  pos-funding= 93%  n=1095
+  2022: CAGR= +4.23%/yr  pos-funding= 78%  n=1095
+  2023: CAGR= +8.00%/yr  pos-funding= 90%  n=1095
+  2024: CAGR=+12.75%/yr  pos-funding= 92%  n=1098
+  2025: CAGR= +5.26%/yr  pos-funding= 87%  n=1095
+  2026: CAGR= +0.93%/yr  pos-funding= 60%  n=510

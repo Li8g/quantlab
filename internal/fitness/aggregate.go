@@ -21,8 +21,26 @@ package fitness
 import (
 	"math"
 
+	"quantlab/internal/domain"
 	"quantlab/internal/resultpkg"
 )
+
+// DCALogForObjective returns the per-window log(1+DCA_ROI) map that the
+// RESEARCH alpha objective subtracts in AggregateScoreTotal, or nil for the
+// raw production objective. Shared by the engine hot loop and
+// verification.RunReview so a replay re-aggregates under the same objective
+// the challenger was originally scored with. DCA gross is floored to stay
+// finite (a window's DCA can't realistically lose ~everything, but guard).
+func DCALogForObjective(plan *domain.EvaluablePlan) map[resultpkg.WindowName]float64 {
+	if plan == nil || plan.FitnessObjective != domain.FitnessObjectiveAlpha {
+		return nil
+	}
+	m := make(map[resultpkg.WindowName]float64, len(plan.Windows))
+	for _, w := range plan.Windows {
+		m[w.Name] = math.Log(math.Max(1.0+w.DCAMonthlyROI, 1e-9))
+	}
+	return m
+}
 
 // AggregateScoreTotal turns []CrucibleResult into ScoreTotal per the v1-
 // raw-std spec. Any self-Fatal window short-circuits to ScoreTotal.Fatal
@@ -31,11 +49,21 @@ import (
 //
 // fitnessVer is accepted for forward-compat audit (e.g. logging which
 // formula produced this score) but does not switch behavior in v1.
+// dcaLog (RESEARCH alpha objective) is an optional per-window
+// log(1+DCA_ROI) to subtract from each window's log-return before
+// weighting, turning the objective from raw return into log excess over
+// the DCA baseline. nil (or an absent window key — map zero value 0) ⇒
+// the shipped raw-return objective, unchanged. The per-window
+// CrucibleResult.Score.Value stays a pure log-return either way, so
+// downstream verification.RunISAlphaBreakdown / RunOOS remain valid; the
+// objective lives entirely in this aggregation. The consistency penalty
+// σ is taken over the same (excess) values the GA actually selects on.
 func AggregateScoreTotal(
 	windows []resultpkg.CrucibleResult,
 	weights map[resultpkg.WindowName]float64,
 	lambdaCons float64,
 	fitnessVer string,
+	dcaLog map[resultpkg.WindowName]float64,
 ) resultpkg.ScoreTotal {
 	_ = fitnessVer // reserved; behaviour switches when v2-zscore lands
 
@@ -51,8 +79,11 @@ func AggregateScoreTotal(
 		if w.SkippedBy != nil || w.Score.Value == nil {
 			continue
 		}
-		validScores = append(validScores, *w.Score.Value)
-		scoreRaw += weights[w.Window] * (*w.Score.Value)
+		// dcaLog[w.Window] is 0 for the raw objective (nil map / absent
+		// key), so excess == the raw log-return.
+		excess := *w.Score.Value - dcaLog[w.Window]
+		validScores = append(validScores, excess)
+		scoreRaw += weights[w.Window] * excess
 	}
 
 	var sigma float64

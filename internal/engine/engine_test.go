@@ -230,6 +230,7 @@ func TestRunEpoch_BestRawEvaluateMatchesBestScore(t *testing.T) {
 		engine.WindowWeights(),
 		cfg.LambdaCons,
 		resultpkg.FitnessVersionV1RawStd,
+		nil,
 	)
 	if reaggregated.Fatal != result.BestScore.Fatal {
 		t.Errorf("Fatal mismatch: re-agg=%v vs best=%v", reaggregated.Fatal, result.BestScore.Fatal)

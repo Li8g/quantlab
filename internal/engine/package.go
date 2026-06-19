@@ -197,7 +197,7 @@ func BuildChallengerPackage(
 		EngineVersion:      bc.EngineVersion,
 		StrategyVersion:    bc.StrategyVersion,
 		SchemaVersion:      resultpkg.SchemaVersionV533,
-		FitnessVersion:     resultpkg.FitnessVersionV1RawStd,
+		FitnessVersion:     cfg.fitnessVersionOrDefault(),
 		FingerprintVersion: resultpkg.FingerprintVersionV1,
 		HardwareSignature:  bc.HardwareSignature,
 		GoVersion:          bc.GoVersion,

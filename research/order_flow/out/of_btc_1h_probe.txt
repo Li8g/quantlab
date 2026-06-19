@@ -1,0 +1,170 @@
+# bars=76909  gaps=29  mean OFI=-0.0094  file=/tmp/of/BTCUSDT_1h_of.csv
+
+=== ofi[raw]  (h=1, NW lag=17) ===
+  n_valid=76878  n_eff=18377.0  (独立度 0.24)
+  IC(pearson)=-0.0078  Rank-IC=-0.0372
+  blocked Rank-IC: mean=-0.0409 std=0.0214 IR=-1.914 (k=12)
+  beta=-0.0004386  Newey-West t=-2.14
+  quintiles[+0.0001 +0.0002 -0.0001 -0.0000 -0.0000]  spread=-0.0001  monotonicity=-0.500
+=== negative controls :: ofi[raw] h=1 ===
+  [PASS] label_shuffle      base=-0.0372 ctrl=+0.0001  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [PASS] phase_random       base=-0.0372 ctrl=-0.0001  p=0.0010  :: 实测 IC 在保自相关 null 之外（非自相关artifact）
+  [PASS] random_factor      base=-0.0372 ctrl=-0.0001  p=0.0010  :: 实测 IC 在 AR(1, φ=+0.30) 随机因子 null 之外
+  [PASS] one_bar_delay      base=-0.0372 ctrl=-0.0198  :: 延迟后保住 53% IC（≥50%）
+  [FAIL] doubled_fees       base=-1.3560 ctrl=-58.6440  :: |分位价差| 1.4bps − 翻倍成本 60bps = 净 -58.6bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (4/5 pass)
+
+=== ofi[raw]  (h=6, NW lag=17) ===
+  n_valid=76728  n_eff=18336.9  (独立度 0.24)
+  IC(pearson)=-0.0114  Rank-IC=-0.0230
+  blocked Rank-IC: mean=-0.0235 std=0.0215 IR=-1.093 (k=12)
+  beta=-0.001478  Newey-West t=-1.99
+  quintiles[+0.0004 +0.0003 +0.0001 +0.0000 +0.0002]  spread=-0.0003  monotonicity=-0.700
+=== negative controls :: ofi[raw] h=6 ===
+  [PASS] label_shuffle      base=-0.0230 ctrl=+0.0001  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [PASS] phase_random       base=-0.0230 ctrl=+0.0001  p=0.0010  :: 实测 IC 在保自相关 null 之外（非自相关artifact）
+  [PASS] random_factor      base=-0.0230 ctrl=-0.0000  p=0.0010  :: 实测 IC 在 AR(1, φ=+0.30) 随机因子 null 之外
+  [PASS] one_bar_delay      base=-0.0230 ctrl=-0.0129  :: 延迟后保住 56% IC（≥50%）
+  [FAIL] doubled_fees       base=-2.5651 ctrl=-57.4349  :: |分位价差| 2.6bps − 翻倍成本 60bps = 净 -57.4bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (4/5 pass)
+
+=== ofi[raw]  (h=24, NW lag=23) ===
+  n_valid=76188  n_eff=14853.6  (独立度 0.19)
+  IC(pearson)=-0.0032  Rank-IC=-0.0043
+  blocked Rank-IC: mean=-0.0019 std=0.0246 IR=-0.079 (k=12)
+  beta=-0.0008264  Newey-West t=-0.39
+  quintiles[+0.0005 +0.0013 +0.0004 +0.0008 +0.0013]  spread=+0.0008  monotonicity=+0.500
+=== negative controls :: ofi[raw] h=24 ===
+  [FAIL] label_shuffle      base=-0.0043 ctrl=-0.0000  p=0.2537  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=-0.0043 ctrl=-0.0005  p=0.6234  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0043 ctrl=+0.0002  p=0.3886  :: 匹配 AR(1, φ=+0.30) 的随机因子即可复现 → 不过关
+  [FAIL] one_bar_delay      base=-0.0043 ctrl=-0.0016  :: 延迟后 IC 崩塌（保住 38%）→ 吃确认时点/泄漏嫌疑
+  [FAIL] doubled_fees       base=+7.6121 ctrl=-52.3879  :: |分位价差| 7.6bps − 翻倍成本 60bps = 净 -52.4bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (0/5 pass)
+
+=== ofi[L=6]  (h=1, NW lag=17) ===
+  n_valid=76694  n_eff=6816.2  (独立度 0.09)
+  IC(pearson)=-0.0076  Rank-IC=-0.0227
+  blocked Rank-IC: mean=-0.0270 std=0.0180 IR=-1.499 (k=12)
+  beta=-0.0007107  Newey-West t=-1.98
+  quintiles[+0.0001 +0.0001 -0.0000 -0.0000 +0.0001]  spread=-0.0000  monotonicity=-0.300
+=== negative controls :: ofi[L=6] h=1 ===
+  [PASS] label_shuffle      base=-0.0227 ctrl=-0.0002  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [PASS] phase_random       base=-0.0227 ctrl=-0.0002  p=0.0010  :: 实测 IC 在保自相关 null 之外（非自相关artifact）
+  [PASS] random_factor      base=-0.0227 ctrl=-0.0001  p=0.0010  :: 实测 IC 在 AR(1, φ=+0.94) 随机因子 null 之外
+  [PASS] one_bar_delay      base=-0.0227 ctrl=-0.0129  :: 延迟后保住 57% IC（≥50%）
+  [FAIL] doubled_fees       base=-0.4738 ctrl=-59.5262  :: |分位价差| 0.5bps − 翻倍成本 60bps = 净 -59.5bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (4/5 pass)
+
+=== ofi[L=6]  (h=6, NW lag=17) ===
+  n_valid=76544  n_eff=6801.9  (独立度 0.09)
+  IC(pearson)=-0.0104  Rank-IC=-0.0164
+  blocked Rank-IC: mean=-0.0146 std=0.0332 IR=-0.442 (k=12)
+  beta=-0.002246  Newey-West t=-1.25
+  quintiles[+0.0003 +0.0004 -0.0002 +0.0000 +0.0006]  spread=+0.0003  monotonicity=+0.200
+=== negative controls :: ofi[L=6] h=6 ===
+  [PASS] label_shuffle      base=-0.0164 ctrl=-0.0000  p=0.0010  :: 实测 IC 在打乱标签 null 之外
+  [FAIL] phase_random       base=-0.0164 ctrl=-0.0001  p=0.0559  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0164 ctrl=-0.0000  p=0.0390  :: 匹配 AR(1, φ=+0.94) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0164 ctrl=-0.0106  :: 延迟后保住 65% IC（≥50%）
+  [FAIL] doubled_fees       base=+2.5616 ctrl=-57.4384  :: |分位价差| 2.6bps − 翻倍成本 60bps = 净 -57.4bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (2/5 pass)
+
+=== ofi[L=6]  (h=24, NW lag=23) ===
+  n_valid=76009  n_eff=5458.3  (独立度 0.07)
+  IC(pearson)=-0.0036  Rank-IC=+0.0013
+  blocked Rank-IC: mean=+0.0041 std=0.0447 IR=+0.091 (k=12)
+  beta=-0.001572  Newey-West t=-0.28
+  quintiles[+0.0000 +0.0016 +0.0005 +0.0002 +0.0019]  spread=+0.0018  monotonicity=+0.600
+=== negative controls :: ofi[L=6] h=24 ===
+  [FAIL] label_shuffle      base=+0.0013 ctrl=+0.0001  p=0.7333  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=+0.0013 ctrl=+0.0002  p=0.9211  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0013 ctrl=-0.0003  p=0.9281  :: 匹配 AR(1, φ=+0.94) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0013 ctrl=+0.0026  :: 延迟后保住 205% IC（≥50%）
+  [FAIL] doubled_fees       base=+18.4007 ctrl=-41.5993  :: |分位价差| 18.4bps − 翻倍成本 60bps = 净 -41.6bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (1/5 pass)
+
+=== ofi[L=24]  (h=1, NW lag=17) ===
+  n_valid=76136  n_eff=4549.2  (独立度 0.06)
+  IC(pearson)=-0.0013  Rank-IC=-0.0071
+  blocked Rank-IC: mean=-0.0085 std=0.0172 IR=-0.492 (k=12)
+  beta=-0.0001607  Newey-West t=-0.34
+  quintiles[-0.0000 +0.0001 +0.0000 -0.0000 +0.0001]  spread=+0.0001  monotonicity=+0.600
+=== negative controls :: ofi[L=24] h=1 ===
+  [FAIL] label_shuffle      base=-0.0071 ctrl=-0.0001  p=0.0629  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=-0.0071 ctrl=+0.0001  p=0.0909  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0071 ctrl=+0.0001  p=0.0529  :: 匹配 AR(1, φ=+0.99) 的随机因子即可复现 → 不过关
+  [FAIL] one_bar_delay      base=-0.0071 ctrl=-0.0032  :: 延迟后 IC 崩塌（保住 45%）→ 吃确认时点/泄漏嫌疑
+  [FAIL] doubled_fees       base=+1.2940 ctrl=-58.7060  :: |分位价差| 1.3bps − 翻倍成本 60bps = 净 -58.7bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (0/5 pass)
+
+=== ofi[L=24]  (h=6, NW lag=17) ===
+  n_valid=75991  n_eff=4540.4  (独立度 0.06)
+  IC(pearson)=-0.0023  Rank-IC=-0.0084
+  blocked Rank-IC: mean=-0.0070 std=0.0364 IR=-0.192 (k=12)
+  beta=-0.0006509  Newey-West t=-0.25
+  quintiles[-0.0001 +0.0005 +0.0001 -0.0001 +0.0006]  spread=+0.0007  monotonicity=+0.600
+=== negative controls :: ofi[L=24] h=6 ===
+  [FAIL] label_shuffle      base=-0.0084 ctrl=+0.0000  p=0.0200  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=-0.0084 ctrl=-0.0005  p=0.3746  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0084 ctrl=-0.0002  p=0.3297  :: 匹配 AR(1, φ=+0.99) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=-0.0084 ctrl=-0.0066  :: 延迟后保住 78% IC（≥50%）
+  [FAIL] doubled_fees       base=+7.3509 ctrl=-52.6491  :: |分位价差| 7.4bps − 翻倍成本 60bps = 净 -52.6bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (1/5 pass)
+
+=== ofi[L=24]  (h=24, NW lag=23) ===
+  n_valid=75474  n_eff=3489.1  (独立度 0.05)
+  IC(pearson)=+0.0072  Rank-IC=+0.0049
+  blocked Rank-IC: mean=+0.0129 std=0.0558 IR=+0.232 (k=12)
+  beta=+0.004064  Newey-West t=+0.45
+  quintiles[-0.0005 +0.0018 +0.0008 -0.0003 +0.0023]  spread=+0.0028  monotonicity=+0.600
+=== negative controls :: ofi[L=24] h=24 ===
+  [FAIL] label_shuffle      base=+0.0049 ctrl=-0.0002  p=0.1918  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=+0.0049 ctrl=+0.0007  p=0.7702  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0049 ctrl=+0.0011  p=0.7902  :: 匹配 AR(1, φ=+0.99) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0049 ctrl=+0.0059  :: 延迟后保住 121% IC（≥50%）
+  [FAIL] doubled_fees       base=+27.6187 ctrl=-32.3813  :: |分位价差| 27.6bps − 翻倍成本 60bps = 净 -32.4bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (1/5 pass)
+
+=== ofi[L=72]  (h=1, NW lag=17) ===
+  n_valid=74726  n_eff=4224.1  (独立度 0.06)
+  IC(pearson)=+0.0031  Rank-IC=-0.0001
+  blocked Rank-IC: mean=+0.0016 std=0.0141 IR=+0.112 (k=12)
+  beta=+0.0004428  Newey-West t=+0.78
+  quintiles[-0.0000 +0.0000 +0.0001 -0.0000 +0.0001]  spread=+0.0001  monotonicity=+0.200
+=== negative controls :: ofi[L=72] h=1 ===
+  [FAIL] label_shuffle      base=-0.0001 ctrl=+0.0000  p=0.9810  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=-0.0001 ctrl=+0.0001  p=0.9800  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0001 ctrl=-0.0001  p=0.9760  :: 匹配 AR(1, φ=+1.00) 的随机因子即可复现 → 不过关
+  [FAIL] one_bar_delay      base=-0.0001 ctrl=+0.0011  :: 延迟后 IC 崩塌（保住 -916%）→ 吃确认时点/泄漏嫌疑
+  [FAIL] doubled_fees       base=+1.2733 ctrl=-58.7267  :: |分位价差| 1.3bps − 翻倍成本 60bps = 净 -58.7bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (0/5 pass)
+
+=== ofi[L=72]  (h=6, NW lag=17) ===
+  n_valid=74586  n_eff=4216.3  (独立度 0.06)
+  IC(pearson)=+0.0082  Rank-IC=-0.0006
+  blocked Rank-IC: mean=+0.0074 std=0.0328 IR=+0.225 (k=12)
+  beta=+0.00268  Newey-West t=+0.85
+  quintiles[-0.0002 +0.0001 +0.0008 -0.0002 +0.0005]  spread=+0.0007  monotonicity=+0.200
+=== negative controls :: ofi[L=72] h=6 ===
+  [FAIL] label_shuffle      base=-0.0006 ctrl=+0.0000  p=0.8691  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=-0.0006 ctrl=-0.0003  p=0.9461  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=-0.0006 ctrl=-0.0002  p=0.9540  :: 匹配 AR(1, φ=+1.00) 的随机因子即可复现 → 不过关
+  [FAIL] one_bar_delay      base=-0.0006 ctrl=+0.0002  :: 延迟后 IC 崩塌（保住 -25%）→ 吃确认时点/泄漏嫌疑
+  [FAIL] doubled_fees       base=+7.2782 ctrl=-52.7218  :: |分位价差| 7.3bps − 翻倍成本 60bps = 净 -52.7bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (0/5 pass)
+
+=== ofi[L=72]  (h=24, NW lag=23) ===
+  n_valid=74098  n_eff=3166.5  (独立度 0.04)
+  IC(pearson)=+0.0203  Rank-IC=+0.0060
+  blocked Rank-IC: mean=+0.0224 std=0.0535 IR=+0.418 (k=12)
+  beta=+0.01338  Newey-West t=+1.19
+  quintiles[-0.0005 +0.0001 +0.0023 -0.0002 +0.0020]  spread=+0.0025  monotonicity=+0.500
+=== negative controls :: ofi[L=72] h=24 ===
+  [FAIL] label_shuffle      base=+0.0060 ctrl=-0.0001  p=0.1059  :: 打乱后仍无法区分 → 疑似偶然
+  [FAIL] phase_random       base=+0.0060 ctrl=-0.0011  p=0.7572  :: 保留自相关后 IC 不再显著 → 疑似自相关artifact
+  [FAIL] random_factor      base=+0.0060 ctrl=+0.0004  p=0.7802  :: 匹配 AR(1, φ=+1.00) 的随机因子即可复现 → 不过关
+  [PASS] one_bar_delay      base=+0.0060 ctrl=+0.0061  :: 延迟后保住 101% IC（≥50%）
+  [FAIL] doubled_fees       base=+24.7098 ctrl=-35.2902  :: |分位价差| 24.7bps − 翻倍成本 60bps = 净 -35.3bps ≤0 → 清不掉 2× 成本
+  VERDICT: FLAGGED (1/5 pass)
+

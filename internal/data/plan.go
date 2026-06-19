@@ -43,6 +43,13 @@ type PlanOptions struct {
 	InitialUSDT float64
 	DCA         fitness.GhostDCAConfig
 
+	// FitnessObjective (domain.FitnessObjectiveRaw default / ...Alpha) is a
+	// RESEARCH switch. Under ...Alpha, BuildEvaluablePlan computes each IS
+	// window's monthly Ghost-DCA ROI over its scored bars and stores it in
+	// CrucibleWindow.DCAMonthlyROI for the alpha objective to subtract.
+	// Empty/raw leaves DCAMonthlyROI zero and the production path untouched.
+	FitnessObjective string
+
 	// MinEvalBars is the strategy's MinEvalBars() value. BuildEvaluablePlan
 	// rejects plans whose IS windows fit in calendar days but starve the
 	// strategy's internal lookback — defense in depth ahead of
@@ -112,6 +119,19 @@ func BuildEvaluablePlan(bars []domain.Bar, opts PlanOptions) (*domain.EvaluableP
 	monthly := fitness.SimulateGhostDCAMonthly(opts.DCA, isBars, opts.Friction)
 	weekly := fitness.SimulateGhostDCAWeekly(opts.DCA, isBars, opts.Friction)
 
+	// Research alpha objective: each window subtracts the monthly DCA ROI
+	// over its OWN scored bars (mirrors the strategy's per-window return
+	// span). Computed once per epoch at plan-build time; the GA hot loop
+	// just reads CrucibleWindow.DCAMonthlyROI. Raw objective skips this
+	// entirely so the production path pays nothing.
+	if opts.FitnessObjective == domain.FitnessObjectiveAlpha {
+		for i := range is {
+			scored := is[i].Bars[is[i].WarmupLen:]
+			dca := fitness.SimulateGhostDCAMonthly(opts.DCA, scored, opts.Friction)
+			is[i].DCAMonthlyROI = dca.ROI
+		}
+	}
+
 	plan := &domain.EvaluablePlan{
 		Pair:        opts.Pair,
 		Spawn:       opts.Spawn,
@@ -132,8 +152,9 @@ func BuildEvaluablePlan(bars []domain.Bar, opts PlanOptions) (*domain.EvaluableP
 				MaxDrawdown:   weekly.MaxDrawdown,
 			},
 		},
-		OosWindow: oos,
-		Friction:  opts.Friction,
+		OosWindow:        oos,
+		Friction:         opts.Friction,
+		FitnessObjective: opts.FitnessObjective,
 	}
 
 	barsHash, err := quant.BarsHash(bars)

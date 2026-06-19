@@ -30,6 +30,20 @@ const (
 	// instead of a string literal.
 	FitnessVersionV2ZScore = "v2-zscore"
 
+	// FitnessVersionResearchAlpha labels the RESEARCH alpha objective: the GA
+	// selects on per-window LOG EXCESS over the monthly Ghost-DCA baseline,
+	// log(strat) − log(1+DCA_ROI), weighted and penalized in
+	// fitness.AggregateScoreTotal. The subtraction lives in the AGGREGATION,
+	// so CrucibleResult.Score.Value stays a pure log-return and
+	// verification.RunISAlphaBreakdown / RunOOS remain valid yardsticks.
+	// NOT a production lineage (deliberately non-"vN"); selected via
+	// CreateEvolutionTaskRequest.FitnessObjective="alpha". (Two earlier
+	// stamps in the meta PG — research-alpha-{min,ann}-v1 — were superseded
+	// mis-specifications: un-annualized simple-ROI excess, and an annualized
+	// variant that mutated Score.Value's log-return semantics and so
+	// corrupted the alpha_breakdown yardstick.)
+	FitnessVersionResearchAlpha = "research-alpha-logexcess-v1"
+
 	// FingerprintVersionV1 is the v1 gene fingerprint quantization scheme
 	// (fp-v1). Changes to quantization logic require a version bump.
 	FingerprintVersionV1 = "fp-v1"

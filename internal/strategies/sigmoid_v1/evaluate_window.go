@@ -238,6 +238,12 @@ func evaluateWindow(strat *Sigmoid, gene domain.Gene, window domain.CrucibleWind
 	}
 	stats := quant.ComputeSharpeStats(logReturns)
 
+	// Per-window score is the scored-path log-return. This is a LOAD-BEARING
+	// semantic: verification.RunISAlphaBreakdown / RunOOS recover the
+	// annualized strategy return via exp(Score.Value/years) and the Sharpe
+	// stats assume log-return units. The research alpha objective must NOT
+	// change this — it subtracts the DCA baseline at the aggregation layer
+	// (fitness.AggregateScoreTotal), leaving Score.Value a pure log-return.
 	score := math.Log(navFinal / navAtWarmupStart)
 	return resultpkg.CrucibleResult{
 		Window:        window.Name,

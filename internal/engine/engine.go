@@ -61,6 +61,14 @@ type EngineConfig struct {
 	LambdaCons          float64
 	EpochSeed           int64
 
+	// FitnessVersion stamps the result package's ReproducibilityMetadata
+	// and is passed to fitness.AggregateScoreTotal for forward-compat
+	// audit. Empty ⇒ FitnessVersionV1RawStd (DefaultConfig sets it). Only
+	// the research alpha objective overrides it (research-alpha-min-v1);
+	// the formula a window emits is chosen by the strategy via
+	// EvaluablePlan.FitnessObjective, this field just labels the lineage.
+	FitnessVersion string
+
 	// Layer 1 convergence rescue (§I-3.12). Zero values for any of the
 	// ramp/patience fields disable the corresponding behaviour, which
 	// is what the v3.1 "prototype phase only requires layer 1" line
@@ -110,6 +118,7 @@ func DefaultConfig() EngineConfig {
 		MutationScale:          1.0,
 		LambdaCons:             0.3,
 		EpochSeed:              1,
+		FitnessVersion:         resultpkg.FitnessVersionV1RawStd,
 		MutationProbabilityMax: 0.55,
 		MutationScaleMax:       3.0,
 		MutationRampFactor:     1.25,
@@ -117,6 +126,16 @@ func DefaultConfig() EngineConfig {
 		EarlyStopMinDelta:      0.001,
 		FatalAuditSampleRate:   0.05,
 	}
+}
+
+// fitnessVersionOrDefault returns cfg.FitnessVersion, falling back to
+// FitnessVersionV1RawStd when unset so EngineConfig literals (common in
+// tests) that skip DefaultConfig still stamp a valid version.
+func (c EngineConfig) fitnessVersionOrDefault() string {
+	if c.FitnessVersion == "" {
+		return resultpkg.FitnessVersionV1RawStd
+	}
+	return c.FitnessVersion
 }
 
 // WindowWeights returns the fixed window weights (no renormalization
@@ -467,6 +486,15 @@ func (e *Engine) evaluatePopulation(
 ) error {
 	weights := WindowWeights()
 
+	// Research alpha objective: subtract each window's log(1+DCA_ROI) so the
+	// GA selects on log excess over the DCA baseline instead of raw return.
+	// Built once from the plan (read-only across workers); nil for the raw
+	// production objective, leaving AggregateScoreTotal's behaviour unchanged.
+	// CrucibleResult.Score.Value stays a pure log-return — the objective
+	// lives only in the aggregation, so verification.RunISAlphaBreakdown /
+	// RunOOS stay valid yardsticks.
+	dcaLog := fitness.DCALogForObjective(plan)
+
 	jobs := make(chan int, len(pop)-nSkip)
 	for i := nSkip; i < len(pop); i++ {
 		jobs <- i
@@ -499,7 +527,7 @@ func (e *Engine) evaluatePopulation(
 				}
 				scores[idx] = fitness.AggregateScoreTotal(
 					raw.Windows, weights, e.cfg.LambdaCons,
-					resultpkg.FitnessVersionV1RawStd,
+					e.cfg.fitnessVersionOrDefault(), dcaLog,
 				)
 				raws[idx] = raw
 			}

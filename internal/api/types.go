@@ -41,6 +41,14 @@ type CreateEvolutionTaskRequest struct {
 	EarlyStopPatience *int     `json:"early_stop_patience,omitempty"`
 	EarlyStopMinDelta *float64 `json:"early_stop_min_delta,omitempty"`
 
+	// FitnessObjective is a RESEARCH-only switch for the per-window scoring
+	// objective: nil/"raw" → shipped raw log-return (fitness_version
+	// v1-raw-std); "alpha" → ROI_strat − ROI_DCA_monthly (fitness_version
+	// research-alpha-min-v1). Used to A/B the search objective on the
+	// isolated meta PG; "alpha" results are a separate fitness lineage and
+	// MUST NOT be score-compared against raw. Any other value is rejected.
+	FitnessObjective *string `json:"fitness_objective,omitempty"`
+
 	// Plan-construction overrides. All nil → server-side defaults from
 	// epoch.DefaultDefaults() (WarmupDays=365, LotStep=LotMin=0.00001,
 	// InitialUSDT=10000, DCA={10000, 0}). Setting any of them is a

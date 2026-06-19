@@ -1,6 +1,7 @@
 package data
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -9,6 +10,47 @@ import (
 	"quantlab/internal/quant"
 	"quantlab/internal/resultpkg"
 )
+
+// TestBuildEvaluablePlan_AlphaObjectivePerWindowDCA pins the per-window DCA
+// wiring the RESEARCH alpha objective relies on: under FitnessObjectiveAlpha,
+// each IS window's DCAMonthlyROI must equal a direct monthly Ghost-DCA sim
+// over that window's SCORED bars (and be clearly non-zero on a trending
+// series). The raw objective must leave it zero. This is the guard that the
+// DCAMonthlyROI the engine subtracts is the real per-window DCA, not ~0.
+func TestBuildEvaluablePlan_AlphaObjectivePerWindowDCA(t *testing.T) {
+	bars := planBars(4000, 1_700_000_000_000)
+
+	rawPlan, _, _, err := BuildEvaluablePlan(bars, defaultPlanOpts())
+	if err != nil {
+		t.Fatalf("raw BuildEvaluablePlan: %v", err)
+	}
+	for _, w := range rawPlan.Windows {
+		if w.DCAMonthlyROI != 0 {
+			t.Errorf("raw objective: window %q DCAMonthlyROI=%v, want 0", w.Name, w.DCAMonthlyROI)
+		}
+	}
+
+	alphaOpts := defaultPlanOpts()
+	alphaOpts.FitnessObjective = domain.FitnessObjectiveAlpha
+	alphaPlan, _, _, err := BuildEvaluablePlan(bars, alphaOpts)
+	if err != nil {
+		t.Fatalf("alpha BuildEvaluablePlan: %v", err)
+	}
+	if len(alphaPlan.Windows) == 0 {
+		t.Fatal("alpha plan has no windows")
+	}
+	for _, w := range alphaPlan.Windows {
+		scored := w.Bars[w.WarmupLen:]
+		want := fitness.SimulateGhostDCAMonthly(alphaOpts.DCA, scored, alphaOpts.Friction).ROI
+		if math.Abs(w.DCAMonthlyROI-want) > 1e-12 {
+			t.Errorf("window %q DCAMonthlyROI=%v, want %v (direct sim over scored bars)",
+				w.Name, w.DCAMonthlyROI, want)
+		}
+		if w.DCAMonthlyROI == 0 {
+			t.Errorf("window %q DCAMonthlyROI=0 on a trending series — wiring broken", w.Name)
+		}
+	}
+}
 
 // planBars returns 4000 daily bars with a deterministic price ramp so
 // the Ghost DCA simulator has a non-flat path and produces non-zero

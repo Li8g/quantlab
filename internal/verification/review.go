@@ -130,8 +130,12 @@ func RunReview(
 	if err := raw.ValidateForIS(); err != nil {
 		return nil, fmt.Errorf("verification.RunReview: invalid raw: %w", err)
 	}
+	// Re-aggregate under the same objective the challenger was scored with
+	// (nil ⇒ raw); otherwise an alpha challenger would falsely flag a score
+	// mismatch on replay.
 	replayScore := fitness.AggregateScoreTotal(
 		raw.Windows, weights, lambdaCons, resultpkg.FitnessVersionV1RawStd,
+		fitness.DCALogForObjective(plan),
 	)
 
 	if ok, detail := scoreMatches(expect.Score, replayScore); !ok {

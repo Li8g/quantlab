@@ -320,19 +320,31 @@ func (s *Service) executeEpoch(
 		spawn.Meta = *req.SpawnPoint
 	}
 
+	fitnessObjective := domain.FitnessObjectiveRaw
+	if req.FitnessObjective != nil {
+		fitnessObjective = *req.FitnessObjective
+	}
+	switch fitnessObjective {
+	case domain.FitnessObjectiveRaw, domain.FitnessObjectiveAlpha:
+	default:
+		return fmt.Errorf("invalid fitness_objective %q (want %q or %q)",
+			fitnessObjective, domain.FitnessObjectiveRaw, domain.FitnessObjectiveAlpha)
+	}
+
 	effDefaults := resolveDefaults(s.defaults, req)
 	planOpts := data.PlanOptions{
-		Pair:        req.Pair,
-		Spawn:       spawn,
-		WarmupDays:  effDefaults.WarmupDays,
-		OosDays:     req.OosDays,
-		Friction:    effective,
-		LotStep:     effDefaults.LotStep,
-		LotMin:      effDefaults.LotMin,
-		FatalMDD:    req.FatalMDD,
-		InitialUSDT: effDefaults.InitialUSDT,
-		DCA:         effDefaults.DCA,
-		MinEvalBars: strat.MinEvalBars(),
+		Pair:             req.Pair,
+		Spawn:            spawn,
+		WarmupDays:       effDefaults.WarmupDays,
+		OosDays:          req.OosDays,
+		Friction:         effective,
+		LotStep:          effDefaults.LotStep,
+		LotMin:           effDefaults.LotMin,
+		FatalMDD:         req.FatalMDD,
+		InitialUSDT:      effDefaults.InitialUSDT,
+		DCA:              effDefaults.DCA,
+		MinEvalBars:      strat.MinEvalBars(),
+		FitnessObjective: fitnessObjective,
 	}
 	plan, planHash, barsHash, err := data.BuildEvaluablePlan(bars, planOpts)
 	if err != nil {
@@ -555,6 +567,12 @@ func (s *Service) engineConfigFromRequest(req api.CreateEvolutionTaskRequest, ep
 	}
 	if req.EarlyStopMinDelta != nil {
 		cfg.EarlyStopMinDelta = *req.EarlyStopMinDelta
+	}
+	// Research alpha objective stamps a distinct fitness lineage so its
+	// scores are never compared against v1-raw-std. Value already validated
+	// in the run path before the engine starts.
+	if req.FitnessObjective != nil && *req.FitnessObjective == domain.FitnessObjectiveAlpha {
+		cfg.FitnessVersion = resultpkg.FitnessVersionResearchAlpha
 	}
 	return cfg
 }
