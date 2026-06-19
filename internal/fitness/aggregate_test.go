@@ -39,6 +39,46 @@ func skippedWindow(name resultpkg.WindowName, cause resultpkg.SkippedBy) resultp
 	}
 }
 
+// TestAggregate_AlphaObjectiveSubtractsDCALog pins the RESEARCH alpha
+// objective: each window's log-return has log(1+DCA_ROI) subtracted before
+// weighting (and σ is taken over the excess). Raw (nil dcaLog) is unchanged.
+func TestAggregate_AlphaObjectiveSubtractsDCALog(t *testing.T) {
+	windows := []resultpkg.CrucibleResult{
+		normalWindow(resultpkg.Window6M, 1.0),
+		normalWindow(resultpkg.Window2Y, 1.0),
+		normalWindow(resultpkg.Window5Y, 1.0),
+		normalWindow(resultpkg.Window10Y, 1.0),
+	}
+	dcaLog := map[resultpkg.WindowName]float64{
+		resultpkg.Window6M:  0.10,
+		resultpkg.Window2Y:  0.20,
+		resultpkg.Window5Y:  0.30,
+		resultpkg.Window10Y: 0.40,
+	}
+	// excess = 1−dca per window: 0.9, 0.8, 0.7, 0.6.
+	// scoreRaw = .10·.9 + .20·.8 + .30·.7 + .40·.6 = .09+.16+.21+.24 = 0.70.
+	alpha := AggregateScoreTotal(windows, defaultWeights(), 0.0,
+		resultpkg.FitnessVersionResearchAlpha, dcaLog)
+	if math.Abs(*alpha.ScoreRaw-0.70) > 1e-12 {
+		t.Errorf("alpha ScoreRaw = %v, want 0.70", *alpha.ScoreRaw)
+	}
+	// λ_cons=0 → Value == ScoreRaw.
+	if math.Abs(*alpha.Value-0.70) > 1e-12 {
+		t.Errorf("alpha Value = %v, want 0.70", *alpha.Value)
+	}
+
+	// Control: nil dcaLog (raw objective) leaves the weighted sum at 1.0,
+	// proving the subtraction is the only difference.
+	raw := AggregateScoreTotal(windows, defaultWeights(), 0.0,
+		resultpkg.FitnessVersionV1RawStd, nil)
+	if math.Abs(*raw.ScoreRaw-1.0) > 1e-12 {
+		t.Errorf("raw ScoreRaw = %v, want 1.0", *raw.ScoreRaw)
+	}
+	if *alpha.Value >= *raw.Value {
+		t.Errorf("alpha Value (%v) must sit below raw Value (%v)", *alpha.Value, *raw.Value)
+	}
+}
+
 func TestAggregate_AllNormalEqualScores(t *testing.T) {
 	// All four windows score = 1.0 → scoreRaw = 1.0 * (0.1+0.2+0.3+0.4) = 1.0
 	// σ = 0 (no variance) → Value = 1.0.
@@ -48,7 +88,7 @@ func TestAggregate_AllNormalEqualScores(t *testing.T) {
 		normalWindow(resultpkg.Window5Y, 1.0),
 		normalWindow(resultpkg.Window10Y, 1.0),
 	}
-	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd)
+	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd, nil)
 	if got.Fatal {
 		t.Fatal("Fatal=true on all-normal input")
 	}
@@ -67,7 +107,7 @@ func TestAggregate_FatalPropagates(t *testing.T) {
 		fatalWindow(resultpkg.Window2Y),
 		normalWindow(resultpkg.Window5Y, 0.5),
 	}
-	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd)
+	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd, nil)
 	if !got.Fatal {
 		t.Error("Fatal not propagated")
 	}
@@ -84,7 +124,7 @@ func TestAggregate_CascadeSkippedDropped(t *testing.T) {
 		skippedWindow(resultpkg.Window5Y, resultpkg.SkippedByCascadeFrom6M),
 		skippedWindow(resultpkg.Window10Y, resultpkg.SkippedByCascadeFrom6M),
 	}
-	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd)
+	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd, nil)
 	if got.Fatal {
 		t.Fatal("Fatal=true with no fatal windows")
 	}
@@ -104,7 +144,7 @@ func TestAggregate_ConsistencyPenaltyReducesValue(t *testing.T) {
 		normalWindow(resultpkg.Window5Y, 0.0),
 		normalWindow(resultpkg.Window10Y, 1.0),
 	}
-	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd)
+	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd, nil)
 	if *got.ConsistencyPenalty <= 0 {
 		t.Errorf("σ = %g, want > 0 for mixed scores", *got.ConsistencyPenalty)
 	}
@@ -122,7 +162,7 @@ func TestAggregate_WeightsNotRenormalized(t *testing.T) {
 		normalWindow(resultpkg.Window6M, 1.0),
 		normalWindow(resultpkg.Window2Y, 1.0),
 	}
-	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd)
+	got := AggregateScoreTotal(windows, defaultWeights(), 0.3, resultpkg.FitnessVersionV1RawStd, nil)
 	if math.Abs(*got.ScoreRaw-0.3) > 1e-12 {
 		t.Errorf("ScoreRaw = %g, want 0.3 (sum of original weights, no renorm)", *got.ScoreRaw)
 	}
@@ -139,7 +179,7 @@ func TestAggregate_PopulationStdDevFormula(t *testing.T) {
 		normalWindow(resultpkg.Window6M, 0.0),
 		normalWindow(resultpkg.Window2Y, 1.0),
 	}
-	got := AggregateScoreTotal(windows, weights, 1.0, resultpkg.FitnessVersionV1RawStd)
+	got := AggregateScoreTotal(windows, weights, 1.0, resultpkg.FitnessVersionV1RawStd, nil)
 	if math.Abs(*got.ConsistencyPenalty-0.5) > 1e-12 {
 		t.Errorf("σ = %g, want 0.5", *got.ConsistencyPenalty)
 	}

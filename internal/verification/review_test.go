@@ -34,7 +34,7 @@ func expectedScore(t *testing.T, score float64) resultpkg.ScoreTotal {
 	}
 	return fitness.AggregateScoreTotal(
 		[]resultpkg.CrucibleResult{cr}, reviewWeights(), reviewLambdaCons,
-		resultpkg.FitnessVersionV1RawStd,
+		resultpkg.FitnessVersionV1RawStd, nil,
 	)
 }
 

@@ -9,6 +9,32 @@ import "quantlab/internal/resultpkg"
 // not inspect individual elements — all field semantics live in the strategy.
 type Gene []float64
 
+// FitnessObjective selects which per-window scoring objective the GA
+// optimizes. It is a RESEARCH switch (meta PG only) for A/B-ing the search
+// objective; production always runs the raw default.
+//
+// Why it exists: design doc §6.4 specifies the per-window score as alpha
+// over DCA (ROI_s − ROI_dca), but the shipped code optimizes raw log-return
+// (see evaluate_window.go). This switch let us test whether that divergence
+// suppresses alpha. Finding (research/alpha_objective/RESULTS.md, BTC 1h):
+// it does NOT — optimizing alpha directly lands on the same ~+1.8%/yr IS
+// alpha plateau as raw (p≈0.34), so raw is a faithful alpha proxy here and
+// production fitness stays raw (no fitness_version bump for zero gain). Kept
+// as a reusable probe: a different asset/regime where beta and alpha diverge
+// may flip the result.
+const (
+	// FitnessObjectiveRaw (default; "" is treated as this) scores each
+	// window by raw strategy log-return — the shipped v1-raw-std behavior.
+	FitnessObjectiveRaw = "raw"
+	// FitnessObjectiveAlpha makes the GA select on per-window LOG EXCESS over
+	// the monthly DCA baseline (log(strat) − log(1+DCA_ROI)), subtracted in
+	// fitness.AggregateScoreTotal — the §6.4 alpha intent, MDD/turnover
+	// penalties dropped, applied at the aggregation layer so per-window
+	// Score.Value stays a pure log-return. Carries fitness_version
+	// research-alpha-logexcess-v1; never compared to raw scores.
+	FitnessObjectiveAlpha = "alpha"
+)
+
 // SegmentInfo describes one semantically coupled gene block. The strategy
 // returns the complete set via Segments(); the engine uses it for block-wise
 // crossover, Fingerprint quantization, and per-dimension mutation step sizes.
@@ -54,6 +80,15 @@ type CrucibleWindow struct {
 	EndTS     int64                `json:"end_ts"`     // UTC ms, inclusive
 	WarmupLen int                  `json:"warmup_len"` // bars before evaluation start
 	Bars      []Bar                `json:"bars"`
+
+	// DCAMonthlyROI is the monthly Ghost-DCA Modified-Dietz ROI over this
+	// window's SCORED bars (Bars[WarmupLen:]). Populated engine-side
+	// (data.BuildEvaluablePlan) only when EvaluablePlan.FitnessObjective ==
+	// FitnessObjectiveAlpha; fitness.AggregateScoreTotal then subtracts
+	// log(1+DCAMonthlyROI) from this window's log-return. json:"-" keeps it
+	// out of plan_hash (like CaptureReturns) — the alpha lineage is tracked
+	// by fitness_version, not plan_hash. Zero/unused under the raw objective.
+	DCAMonthlyROI float64 `json:"-"`
 }
 
 // DCABaseline is the reference return for one DCA strategy variant.
@@ -109,6 +144,14 @@ type EvaluablePlan struct {
 	OosWindow      *CrucibleWindow             `json:"oos_window,omitempty"`
 	Friction       FrictionParams              `json:"friction"`
 	AggregateCache AggregateCache              `json:"-"`
+	// FitnessObjective selects the per-window scoring objective
+	// (FitnessObjectiveRaw default / FitnessObjectiveAlpha). RESEARCH-only
+	// switch threaded from CreateEvolutionTaskRequest.FitnessObjective.
+	// json:"-": the objective is a scoring-function choice tracked by
+	// fitness_version, not a plan input — keeping it out of plan_hash means
+	// the raw production path's hash is byte-identical regardless. Empty ⇒
+	// raw.
+	FitnessObjective string `json:"-"`
 	// CaptureReturns asks the strategy to attach the longest non-Fatal
 	// window's per-bar log-return series to
 	// RawEvaluateResult.LongestWindowReturns. json:"-" excludes it from
